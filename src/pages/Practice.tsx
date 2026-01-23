@@ -3,32 +3,50 @@ import { TypingArea } from '../features/typing/components/TypingArea';
 import { usePython } from '../features/runner/hooks/usePython';
 import { useState, useEffect } from 'react';
 import { cn } from '../utils/cn';
-import { LEVELS } from '../data/levels';
+import { PYTHON_LEVELS, HTML_LEVELS } from '../data/levels';
 import { Quiz } from '../features/curriculum/components/Quiz';
 import { Playground } from '../features/playground/components/Playground';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
+import { logActivity } from '../utils/logger';
 
 export const Practice = () => {
     const { levelId } = useParams();
-    const levelIndex = parseInt(levelId || "0");
-    const levelData = LEVELS[levelIndex];
+
+    // Find level data from either Python or HTML levels
+    const levelData = [...PYTHON_LEVELS, ...HTML_LEVELS].find(l => l.id === levelId);
+
+    // Determine current list for navigation
+    const currentList = levelData && levelData.id.startsWith('html') ? HTML_LEVELS : PYTHON_LEVELS;
+    const currentIndex = currentList.findIndex(l => l.id === levelId);
+    const nextLevel = currentIndex !== -1 && currentIndex < currentList.length - 1 ? currentList[currentIndex + 1] : null;
 
     // Steps: concept -> typing -> run -> quiz -> playground
     const [currentStep, setCurrentStep] = useState<'concept' | 'typing' | 'running' | 'quiz' | 'playground'>('concept');
 
     const { runCode, output, error, isLoading } = usePython();
     const [isTypingCompleted, setIsTypingCompleted] = useState(false);
-    const [correctQuizCount, setCorrectQuizCount] = useState(0);
+    const [completedQuizCount, setCompletedQuizCount] = useState(0);
     const [, setForceUpdate] = useState(0);
 
     // Reset state when level changes
     useEffect(() => {
         setCurrentStep('concept');
         setIsTypingCompleted(false);
-        setCorrectQuizCount(0);
-    }, [levelId]);
+        setCompletedQuizCount(0);
+
+        if (levelData) {
+            logActivity('Level Started', { levelId: levelData.id, step: 'concept', title: levelData.title });
+        }
+    }, [levelId, levelData]);
+
+    // Log when step changes
+    useEffect(() => {
+        if (levelData && currentStep !== 'concept') {
+            logActivity('Step Changed', { levelId: levelData.id, step: currentStep });
+        }
+    }, [currentStep, levelData]);
 
     if (!levelData) {
         return <div className="text-white text-center p-20">Level not found</div>;
@@ -36,18 +54,32 @@ export const Practice = () => {
 
     const handleTypingComplete = () => {
         setIsTypingCompleted(true);
+        logActivity('Typing Completed', { levelId: levelData.id, step: currentStep });
     };
 
     const handleRun = async () => {
+        logActivity('Code Executed', { levelId: levelData.id, step: 'running' });
+        // If HTML, just fake success for now or maybe implement HTML preview later
+        if (levelData.id.startsWith('html')) {
+            // No-op for now, or show "HTML Rendered" (skipping for now)
+            return;
+        }
         await runCode(levelData.missionCode);
-        // After running, check output? For now just allow proceeding
+    };
+
+    const handleQuizCorrect = () => {
+        const newCount = Math.min(completedQuizCount + 1, levelData.quizzes.length);
+        setCompletedQuizCount(newCount);
+        if (newCount === levelData.quizzes.length) {
+            logActivity('Quiz Completed', { levelId: levelData.id, step: 'quiz' });
+        }
     };
 
     return (
         <div className="min-h-screen bg-gray-950 text-white flex flex-col font-sans mb-20">
             {/* Header */}
             <header className="flex items-center justify-between p-6 border-b border-gray-800 bg-gray-900/50 backdrop-blur sticky top-0 z-50">
-                <Link to="/levels" className="text-gray-400 hover:text-white transition-colors flex items-center gap-2">
+                <Link to={`/levels/${levelData.id.startsWith('html') ? 'html' : 'python'}`} className="text-gray-400 hover:text-white transition-colors flex items-center gap-2">
                     &larr; 레벨 목록
                 </Link>
                 <div className="flex flex-col items-center">
@@ -204,11 +236,11 @@ export const Practice = () => {
                                 <Quiz
                                     key={quiz.id}
                                     quiz={quiz}
-                                    onCorrect={() => setCorrectQuizCount(prev => Math.min(prev + 1, levelData.quizzes.length))}
+                                    onCorrect={handleQuizCorrect}
                                 />
                             ))}
 
-                            {correctQuizCount >= levelData.quizzes.length && (
+                            {completedQuizCount >= levelData.quizzes.length && (
                                 <div className="fixed bottom-10 left-0 right-0 flex justify-center animate-bounce">
                                     <button
                                         onClick={() => setCurrentStep('playground')}
@@ -237,12 +269,12 @@ export const Practice = () => {
 
                             <Playground initialCode={levelData.missionCode} />
 
-                            {levelIndex < LEVELS.length - 1 ? (
+                            {nextLevel ? (
                                 <Link
-                                    to={`/practice/${levelIndex + 1}`}
+                                    to={`/practice/${nextLevel.id}`}
                                     className="mt-8 px-8 py-3 bg-gray-800 hover:bg-gray-700 border border-gray-700 rounded-lg text-gray-300 hover:text-white transition-all"
                                 >
-                                    다음 레벨로 이동 &rarr;
+                                    다음 레벨로 이동 ({nextLevel.title}) &rarr;
                                 </Link>
                             ) : (
                                 <div className="mt-8 text-2xl font-bold text-green-400">

@@ -20,10 +20,11 @@ export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect }) => {
         setIsSubmitted(true);
         if (selectedOption === quiz.answer) {
             soundEngine.playCorrect();
-            onCorrect();
         } else {
             soundEngine.playType(true); // Error sound
         }
+        // Always complete regardless of correctness
+        onCorrect();
     };
 
     return (

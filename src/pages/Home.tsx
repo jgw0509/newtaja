@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { LANGUAGES } from '../data/languages';
 
 export const Home = () => {
     return (
@@ -17,12 +18,28 @@ export const Home = () => {
                     <strong>신개념 파이썬 학습 플랫폼</strong>
                 </p>
 
-                <Link
-                    to="/levels"
-                    className="px-8 py-4 text-lg font-bold bg-blue-600 rounded-lg hover:bg-blue-500 transition-all shadow-lg shadow-blue-500/25"
-                >
-                    학습 시작하기
-                </Link>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-4xl px-4">
+                    {LANGUAGES.map((lang) => (
+                        <Link
+                            key={lang.id}
+                            to={`/levels/${lang.id}`}
+                            className={`group relative p-8 rounded-2xl bg-gray-900 border border-gray-800 hover:border-transparent transition-all overflow-hidden`}
+                        >
+                            <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity bg-gradient-to-br ${lang.color}`} />
+                            <div className="relative z-10 text-left">
+                                <h3 className={`text-2xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-r ${lang.color}`}>
+                                    {lang.name}
+                                </h3>
+                                <p className="text-gray-400 mb-6 min-h-[3rem]">
+                                    {lang.description}
+                                </p>
+                                <span className={`inline-flex items-center text-sm font-semibold bg-clip-text text-transparent bg-gradient-to-r ${lang.color}`}>
+                                    학습하기 &rarr;
+                                </span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
             </motion.div>
         </div>
     );

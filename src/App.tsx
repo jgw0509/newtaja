@@ -8,7 +8,7 @@ function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/levels" element={<LevelSelect />} />
+        <Route path="/levels/:languageId" element={<LevelSelect />} />
         <Route path="/practice/:levelId" element={<Practice />} />
       </Routes>
     </Router>

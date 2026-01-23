@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { useTyping } from '../hooks/useTyping';
 import { cn } from '../../../utils/cn';
 import { soundEngine } from '../../../utils/soundEngine';
+// import { getFingerForChar, type KeyInfo } from '../utils/fingerMapping';
 
 interface TypingAreaProps {
     code: string;
@@ -12,11 +13,12 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
     // Normalize code to ensure consistency (handle Windows CRLF)
     const normalizedCode = React.useMemo(() => code.replace(/\r\n/g, '\n'), [code]);
 
-    const { userInput, handleInputChange, isCompleted, wpm, accuracy } = useTyping({ code: normalizedCode, onComplete });
+    const { userInput, handleInputChange, isCompleted } = useTyping({ code: normalizedCode, onComplete });
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [imeWarningType, setImeWarningType] = useState<'korean_needed' | 'english_needed' | null>(null);
     const [cursorPos, setCursorPos] = useState(0);
+    // const [fingerHint, setFingerHint] = useState<KeyInfo | null>(null);
 
     const [isComposing, setIsComposing] = useState(false);
 
@@ -44,33 +46,57 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
     useEffect(() => {
         if (!userInput) {
             setImeWarningType(null);
+            // Hint for first char
+            /* if (normalizedCode.length > 0) {
+                setFingerHint(getFingerForChar(normalizedCode[0], ''));
+            } */
             return;
         }
 
         const lastIndex = userInput.length - 1;
         // Ensure index is valid
-        if (lastIndex < 0 || lastIndex >= normalizedCode.length) return;
+        if (lastIndex < 0) return;
 
-        const expectedChar = normalizedCode[lastIndex];
-        const typedChar = userInput[lastIndex];
+        // IME Warning Logic
+        if (lastIndex < normalizedCode.length) {
+            const expectedChar = normalizedCode[lastIndex];
+            const typedChar = userInput[lastIndex];
+            // Ranges
+            const isExpectedKorean = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(expectedChar);
+            const isTypedKorean = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(typedChar);
+            const isExpectedASCII = /[\x00-\x7F]/.test(expectedChar);
+            const isTypedEnglishLetter = /[a-zA-Z]/.test(typedChar);
 
-        // Ranges
-        const isExpectedKorean = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(expectedChar);
-        const isTypedKorean = /[ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/.test(typedChar);
-        const isExpectedASCII = /[\x00-\x7F]/.test(expectedChar);
-        // Check for ASCII letters specifically to avoid warning on numbers/spaces which are shared
-        const isTypedEnglishLetter = /[a-zA-Z]/.test(typedChar);
-
-        if (isTypedKorean && isExpectedASCII) {
-            // User typed Korean, but expected English
-            setImeWarningType('english_needed');
-        } else if (isTypedEnglishLetter && isExpectedKorean) {
-            // User typed English letter, but expected Korean
-            setImeWarningType('korean_needed');
-        } else {
-            setImeWarningType(null);
+            if (isTypedKorean && isExpectedASCII) {
+                setImeWarningType('english_needed');
+            } else if (isTypedEnglishLetter && isExpectedKorean) {
+                setImeWarningType('korean_needed');
+            } else {
+                setImeWarningType(null);
+            }
         }
-    }, [userInput, normalizedCode]);
+
+        // Finger Hint Logic - Disabled
+        /*
+        let targetIndex = userInput.length;
+        let userCharComp = '';
+
+        // If composing, we check the character currently being formed
+        if (isComposing) {
+            targetIndex = userInput.length - 1;
+            userCharComp = userInput[targetIndex] || '';
+        }
+
+        if (targetIndex >= 0 && targetIndex < normalizedCode.length) {
+            const targetChar = normalizedCode[targetIndex];
+            const hint = getFingerForChar(targetChar, userCharComp);
+            setFingerHint(hint);
+        } else {
+            setFingerHint(null);
+        }
+        */
+
+    }, [userInput, normalizedCode, isComposing]);
 
     const handleContainerClick = () => {
         inputRef.current?.focus();
@@ -110,20 +136,8 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
             style={{ scrollBehavior: 'smooth' }}
         >
             {/* Stats Bar */}
-            <div className="flex justify-end gap-6 mb-4 text-sm font-bold opacity-50 hover:opacity-100 transition-opacity">
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-400">SPEED</span>
-                    <span className="text-blue-400">{wpm} WPM</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <span className="text-gray-400">ACC</span>
-                    <span className={cn(
-                        "transition-colors",
-                        accuracy >= 95 ? "text-green-400" :
-                            accuracy >= 80 ? "text-yellow-400" : "text-red-400"
-                    )}>{accuracy}%</span>
-                </div>
-            </div>
+            {/* Stats Bar Removed as per user request */}
+            {/* <div className="flex justify-end gap-6 mb-4 text-sm font-bold opacity-50 hover:opacity-100 transition-opacity">...</div> */}
 
             <textarea
                 id="main-typing-area"
@@ -252,6 +266,36 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
                     {imeWarningType === 'english_needed' ? "한/영 키를 눌러 영어로 전환하세요!" : "한/영 키를 눌러 한글로 전환하세요!"}
                 </div>
             )}
+
+            {/* Finger Guide Overlay */}
+            {/* Finger Guide Overlay - Disabled for now
+            {fingerHint && !isCompleted && (
+                <div className="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800/90 border border-gray-700 text-white px-6 py-3 rounded-full shadow-2xl z-50 flex items-center gap-4 transition-all">
+                    <div className="flex flex-col items-center">
+                        <span className="text-xs text-gray-400 uppercase tracking-wider">Use Finger</span>
+                        <div className="flex items-center gap-2 mt-1">
+                            <span className={cn(
+                                "text-lg font-bold",
+                                fingerHint.hand === 'Left' ? "text-blue-400" : "text-green-400"
+                            )}>
+                                {fingerHint.hand} {fingerHint.finger}
+                            </span>
+                            {fingerHint.isShift && (
+                                <span className="bg-red-500/20 text-red-400 text-xs px-2 py-0.5 rounded border border-red-500/50">
+                                    SHIFT
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                    <div className="h-8 w-px bg-gray-600 mx-2"></div>
+                    <div className="flex flex-col items-center">
+                        <span className="text-xs text-gray-400 uppercase tracking-wider">Press Key</span>
+                        <span className="text-xl font-mono font-bold text-white bg-gray-700 px-3 py-0.5 rounded min-w-[32px] text-center border border-gray-600 mt-1">
+                            {fingerHint.keyLabel || fingerHint.char}
+                        </span>
+                    </div>
+                </div>
+            )} */}
         </div>
     );
 };
