@@ -1,7 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { TypingArea } from '../features/typing/components/TypingArea';
 import { usePython } from '../features/runner/hooks/usePython';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { cn } from '../utils/cn';
 import { PYTHON_LEVELS, HTML_LEVELS } from '../data/levels';
 import { Quiz } from '../features/curriculum/components/Quiz';
@@ -10,6 +10,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 import { logActivity } from '../utils/logger';
+import { markLevelCompleted } from '../utils/levelProgress';
+
+// Pet System imports
+import {
+    usePetSystem,
+    PetDisplay,
+    ExpBar,
+    FeedAnimation,
+    EvolutionModal,
+    EVOLUTION_REQUIREMENTS,
+    getRainbowFood,
+} from '../features/pet';
+import type { Food, EvolutionStage } from '../features/pet';
 
 export const Practice = () => {
     const { levelId } = useParams();
@@ -30,11 +43,28 @@ export const Practice = () => {
     const [completedQuizCount, setCompletedQuizCount] = useState(0);
     const [, setForceUpdate] = useState(0);
 
+    // Pet System State
+    const { pet, feedPet, canEvolve, evolve, addQuizPass } = usePetSystem();
+    const [currentFood, setCurrentFood] = useState<Food | null>(null);
+    const [rainbowFood, setRainbowFood] = useState<Food | null>(null);
+    const [expGained, setExpGained] = useState(0);
+    const [isLevelingUp, setIsLevelingUp] = useState(false);
+    const [isEating, setIsEating] = useState(false);
+    const [showEvolutionModal, setShowEvolutionModal] = useState(false);
+    const [evolutionFromStage, setEvolutionFromStage] = useState<EvolutionStage>('egg');
+
+    // Track if reward was already given for each step in this level
+    const [rewardedSteps, setRewardedSteps] = useState<Set<string>>(new Set());
+
+    // Calculate EXP percentage
+    const expPercent = (pet.exp / pet.expToNextLevel) * 100;
+
     // Reset state when level changes
     useEffect(() => {
         setCurrentStep('concept');
         setIsTypingCompleted(false);
         setCompletedQuizCount(0);
+        setRewardedSteps(new Set()); // Reset rewarded steps for new level
 
         if (levelData) {
             logActivity('Level Started', { levelId: levelData.id, step: 'concept', title: levelData.title });
@@ -48,31 +78,136 @@ export const Practice = () => {
         }
     }, [currentStep, levelData]);
 
+    // 플레이그라운드 도달 시 레벨 완료 표시 (별도 useEffect로 분리)
+    useEffect(() => {
+        // levelId가 현재 levelData.id와 일치하고, playground 단계일 때만 완료 처리
+        if (levelId && levelData && levelData.id === levelId && currentStep === 'playground') {
+            markLevelCompleted(levelId);
+        }
+    }, [currentStep, levelId]); // levelData 대신 levelId 사용
+
     if (!levelData) {
         return <div className="text-white text-center p-20">Level not found</div>;
     }
 
-    const handleTypingComplete = () => {
+    // Check for rainbow food (10% chance on any step transition)
+    const checkRainbowFood = useCallback(() => {
+        const rainbow = getRainbowFood();
+        if (rainbow) {
+            setRainbowFood(rainbow);
+            // Apply rainbow food EXP through feedPet mechanism
+            feedPet(); // This gives additional random food
+        }
+    }, [feedPet]);
+
+    // Give reward for completing a step (only once per step)
+    const giveStepReward = useCallback((stepName: string, isRewardStep: boolean = true) => {
+        const alreadyRewarded = rewardedSteps.has(stepName);
+
+        // Check for rainbow food on every step transition
+        const rainbow = getRainbowFood();
+
+        if (rainbow) {
+            setRainbowFood(rainbow);
+            // If also a reward step and not already rewarded, get both
+            if (isRewardStep && !alreadyRewarded) {
+                const result = feedPet();
+                setCurrentFood(result.food);
+                setExpGained(result.expGained + rainbow.exp);
+                setRewardedSteps(prev => new Set(prev).add(stepName));
+
+                if (result.leveledUp) {
+                    setTimeout(() => {
+                        setIsLevelingUp(true);
+                        setTimeout(() => setIsLevelingUp(false), 1500);
+                    }, 500);
+                }
+            } else {
+                // Just rainbow food
+                setCurrentFood(null);
+                setExpGained(rainbow.exp);
+                // Still need to give EXP for rainbow food
+                feedPet(); // This will add EXP
+            }
+            setIsEating(true);
+            setTimeout(() => {
+                setIsEating(false);
+                setRainbowFood(null);
+            }, 1500);
+        } else if (isRewardStep && !alreadyRewarded) {
+            // Normal reward step without rainbow
+            const result = feedPet();
+            setCurrentFood(result.food);
+            setExpGained(result.expGained);
+            setIsEating(true);
+            setRewardedSteps(prev => new Set(prev).add(stepName));
+
+            if (result.leveledUp) {
+                setTimeout(() => {
+                    setIsLevelingUp(true);
+                    setTimeout(() => setIsLevelingUp(false), 1500);
+                }, 500);
+            }
+
+            setTimeout(() => {
+                setIsEating(false);
+            }, 600);
+        }
+    }, [feedPet, rewardedSteps]);
+
+    // Handle concept typing complete
+    const handleConceptComplete = useCallback(() => {
         setIsTypingCompleted(true);
-        logActivity('Typing Completed', { levelId: levelData.id, step: currentStep });
-    };
+        logActivity('Concept Completed', { levelId: levelData.id, step: 'concept' });
+        giveStepReward('concept', true); // Reward step
+    }, [levelData.id, giveStepReward]);
+
+    // Handle mission typing complete
+    const handleMissionComplete = useCallback(() => {
+        setIsTypingCompleted(true);
+        logActivity('Typing Completed', { levelId: levelData.id, step: 'typing' });
+        giveStepReward('typing', true); // Reward step
+    }, [levelData.id, giveStepReward]);
 
     const handleRun = async () => {
         logActivity('Code Executed', { levelId: levelData.id, step: 'running' });
-        // If HTML, just fake success for now or maybe implement HTML preview later
+        // Check for rainbow food even on non-reward step
+        giveStepReward('running', false); // Not a reward step, but check rainbow
         if (levelData.id.startsWith('html')) {
-            // No-op for now, or show "HTML Rendered" (skipping for now)
             return;
         }
         await runCode(levelData.missionCode);
     };
 
-    const handleQuizCorrect = () => {
-        const newCount = Math.min(completedQuizCount + 1, levelData.quizzes.length);
-        setCompletedQuizCount(newCount);
-        if (newCount === levelData.quizzes.length) {
-            logActivity('Quiz Completed', { levelId: levelData.id, step: 'quiz' });
+    // Handle quiz answer
+    const handleQuizCorrect = (isCorrect: boolean) => {
+        if (isCorrect) {
+            const newCount = Math.min(completedQuizCount + 1, levelData.quizzes.length);
+            setCompletedQuizCount(newCount);
+            addQuizPass();
+
+            // Give reward for quiz (only once)
+            if (newCount === levelData.quizzes.length) {
+                logActivity('Quiz Completed', { levelId: levelData.id, step: 'quiz' });
+                giveStepReward('quiz', true); // Reward step
+            }
+        } else {
+            // Quiz wrong - go back to concept
+            logActivity('Quiz Failed - Retry', { levelId: levelData.id, step: 'quiz' });
+            setCurrentStep('concept');
+            setIsTypingCompleted(false);
+            // Don't reset rewardedSteps - they already got their reward
         }
+    };
+
+    // Check if evolution is possible after quiz completion
+    const evolutionPossible = canEvolve();
+    const evolutionRequirement = EVOLUTION_REQUIREMENTS[pet.stage];
+
+    const handleEvolve = () => {
+        setEvolutionFromStage(pet.stage);
+        evolve();
+        setShowEvolutionModal(true);
     };
 
     return (
@@ -109,7 +244,6 @@ export const Practice = () => {
                             const isMuted = soundEngine.getMuted();
                             soundEngine.setMuted(!isMuted);
                             setForceUpdate(prev => prev + 1);
-                            // Refocus typing area
                             setTimeout(() => {
                                 document.getElementById('main-typing-area')?.focus();
                             }, 0);
@@ -129,6 +263,83 @@ export const Practice = () => {
 
             <main className="flex-1 flex flex-col items-center justify-start p-8 gap-8 w-full max-w-6xl mx-auto">
 
+                {/* Pet Status Panel */}
+                <motion.div
+                    className="w-full max-w-md bg-gray-900/80 backdrop-blur border border-gray-800 rounded-2xl p-6 flex items-center gap-6"
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                >
+                    <PetDisplay
+                        stage={pet.stage}
+                        isEating={isEating}
+                        isLevelingUp={isLevelingUp}
+                        expPercent={expPercent}
+                        canEvolve={evolutionPossible}
+                    />
+                    <div className="flex-1">
+                        <div className="text-sm text-gray-400 mb-2">
+                            {pet.name}
+                            {evolutionRequirement && (
+                                <span className="text-cyan-400 ml-2">
+                                    → Lv.{evolutionRequirement.requiredLevel}에서 진화!
+                                </span>
+                            )}
+                            {!evolutionRequirement && (
+                                <span className="text-yellow-400 ml-2">최종 단계!</span>
+                            )}
+                        </div>
+                        <ExpBar
+                            level={pet.level}
+                            currentExp={pet.exp}
+                            maxExp={pet.expToNextLevel}
+                            isLevelingUp={isLevelingUp}
+                        />
+                        {evolutionPossible && (
+                            <motion.button
+                                onClick={handleEvolve}
+                                className="mt-3 w-full py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-400 hover:to-pink-400 rounded-lg font-bold text-sm text-white shadow-lg shadow-purple-500/30"
+                                animate={{ scale: [1, 1.02, 1] }}
+                                transition={{ repeat: Infinity, duration: 1.5 }}
+                            >
+                                🌟 진화하기! 🌟
+                            </motion.button>
+                        )}
+                    </div>
+                </motion.div>
+
+                {/* Rainbow Food Discovery Alert */}
+                <AnimatePresence>
+                    {rainbowFood && (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.5, y: -50 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.5, y: -50 }}
+                            className="fixed top-32 left-1/2 -translate-x-1/2 z-[200] bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 p-1 rounded-2xl shadow-2xl"
+                        >
+                            <div className="bg-gray-900 px-8 py-4 rounded-xl text-center">
+                                <div className="text-4xl mb-2">🌈</div>
+                                <div className="text-xl font-bold text-white">무지개 먹이를 발견했습니다!</div>
+                                <div className="text-yellow-400 font-bold">+{rainbowFood.exp} EXP</div>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
+                {/* Feed Animation Overlay */}
+                <FeedAnimation
+                    food={currentFood}
+                    expGained={expGained}
+                    onComplete={() => setCurrentFood(null)}
+                />
+
+                {/* Evolution Modal */}
+                <EvolutionModal
+                    isOpen={showEvolutionModal}
+                    fromStage={evolutionFromStage}
+                    toStage={pet.stage}
+                    onClose={() => setShowEvolutionModal(false)}
+                />
+
                 <AnimatePresence mode='wait'>
                     {/* Step 1: Concept (Now Typed) */}
                     {currentStep === 'concept' && (
@@ -145,14 +356,14 @@ export const Practice = () => {
                             <div className="w-full max-w-3xl">
                                 <TypingArea
                                     code={levelData.concept.content}
-                                    onComplete={() => setIsTypingCompleted(true)}
+                                    onComplete={handleConceptComplete}
                                 />
                             </div>
 
                             <button
                                 onClick={() => {
                                     setCurrentStep('typing');
-                                    setIsTypingCompleted(false); // Reset for next step
+                                    setIsTypingCompleted(false);
                                 }}
                                 disabled={!isTypingCompleted}
                                 className={cn(
@@ -162,7 +373,7 @@ export const Practice = () => {
                                         : "bg-gray-800 text-gray-500 cursor-not-allowed"
                                 )}
                             >
-                                다음 단계로 (Mission) &rarr;
+                                다음 단계로 &rarr;
                             </button>
                         </motion.div>
                     )}
@@ -179,7 +390,7 @@ export const Practice = () => {
                             <div className="w-full max-w-3xl">
                                 <TypingArea
                                     code={levelData.missionCode}
-                                    onComplete={handleTypingComplete}
+                                    onComplete={handleMissionComplete}
                                 />
                             </div>
 
@@ -232,11 +443,15 @@ export const Practice = () => {
                             className="w-full flex flex-col items-center gap-8"
                         >
                             <h2 className="text-3xl font-bold mb-4">이해 확인 퀴즈</h2>
+                            <p className="text-gray-400 text-sm mb-4">
+                                ⚠️ 퀴즈를 틀리면 개념 단계로 돌아갑니다!
+                            </p>
                             {levelData.quizzes.map((quiz) => (
                                 <Quiz
                                     key={quiz.id}
                                     quiz={quiz}
-                                    onCorrect={handleQuizCorrect}
+                                    onCorrect={() => handleQuizCorrect(true)}
+                                    onWrong={() => handleQuizCorrect(false)}
                                 />
                             ))}
 
@@ -265,6 +480,7 @@ export const Practice = () => {
                                     코드 놀이터
                                 </h2>
                                 <p className="text-gray-400">배운 코드를 마음껏 수정하고 실험해보세요!</p>
+                                <p className="text-green-400 font-bold">✓ 레벨 완료!</p>
                             </div>
 
                             <Playground initialCode={levelData.missionCode} />

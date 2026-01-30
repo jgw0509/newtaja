@@ -8,9 +8,10 @@ import { soundEngine } from '../../../utils/soundEngine';
 interface QuizProps {
     quiz: QuizType;
     onCorrect: () => void;
+    onWrong?: () => void;
 }
 
-export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect }) => {
+export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect, onWrong }) => {
     const [selectedOption, setSelectedOption] = useState<string | null>(null);
     const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -20,11 +21,16 @@ export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect }) => {
         setIsSubmitted(true);
         if (selectedOption === quiz.answer) {
             soundEngine.playCorrect();
+            onCorrect();
         } else {
             soundEngine.playType(true); // Error sound
+            // Call onWrong callback if provided (after a delay to show feedback)
+            if (onWrong) {
+                setTimeout(() => {
+                    onWrong();
+                }, 2000); // 2 second delay to show the wrong answer feedback
+            }
         }
-        // Always complete regardless of correctness
-        onCorrect();
     };
 
     return (
@@ -59,7 +65,7 @@ export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect }) => {
                     disabled={!selectedOption}
                     className="mt-6 w-full py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-bold text-white transition-colors"
                 >
-                    Check Answer
+                    정답 확인
                 </button>
             ) : (
                 <motion.div
@@ -72,9 +78,9 @@ export const Quiz: React.FC<QuizProps> = ({ quiz, onCorrect }) => {
                 >
                     <div className="flex items-center gap-2 font-bold mb-2">
                         {isCorrect ? (
-                            <><CheckCircle className="text-green-500" /> Correct!</>
+                            <><CheckCircle className="text-green-500" /> 정답입니다!</>
                         ) : (
-                            <><XCircle className="text-red-500" /> Incorrect</>
+                            <><XCircle className="text-red-500" /> 틀렸습니다! 개념으로 돌아갑니다...</>
                         )}
                     </div>
                     <p className="text-gray-300 text-sm">{quiz.explanation}</p>

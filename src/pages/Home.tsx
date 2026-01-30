@@ -40,6 +40,28 @@ export const Home = () => {
                         </Link>
                     ))}
                 </div>
+
+                {/* 게임 모드 버튼 */}
+                <Link
+                    to="/game"
+                    className="group relative mt-8 w-full max-w-4xl mx-4 p-6 rounded-2xl bg-gradient-to-r from-purple-900/50 to-pink-900/50 border border-purple-500/30 hover:border-purple-400/50 transition-all overflow-hidden"
+                >
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity bg-gradient-to-br from-purple-500 to-pink-500" />
+                    <div className="relative z-10 flex items-center justify-center gap-4">
+                        <span className="text-4xl">🎮</span>
+                        <div className="text-left">
+                            <h3 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-500">
+                                게임 모드
+                            </h3>
+                            <p className="text-gray-400 text-sm">
+                                코딩 용어를 타이핑하여 적을 물리치세요! 펫과 함께 도전!
+                            </p>
+                        </div>
+                        <span className="text-purple-400 font-semibold ml-4">
+                            시작하기 &rarr;
+                        </span>
+                    </div>
+                </Link>
             </motion.div>
         </div>
     );

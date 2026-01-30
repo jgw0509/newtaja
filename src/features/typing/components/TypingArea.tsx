@@ -7,13 +7,14 @@ import { soundEngine } from '../../../utils/soundEngine';
 interface TypingAreaProps {
     code: string;
     onComplete?: () => void;
+    onCompleteWithAccuracy?: (accuracy: number) => void;
 }
 
-export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
+export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete, onCompleteWithAccuracy }) => {
     // Normalize code to ensure consistency (handle Windows CRLF)
     const normalizedCode = React.useMemo(() => code.replace(/\r\n/g, '\n'), [code]);
 
-    const { userInput, handleInputChange, isCompleted } = useTyping({ code: normalizedCode, onComplete });
+    const { userInput, handleInputChange, isCompleted, accuracy } = useTyping({ code: normalizedCode, onComplete });
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const [imeWarningType, setImeWarningType] = useState<'korean_needed' | 'english_needed' | null>(null);
@@ -39,8 +40,12 @@ export const TypingArea: React.FC<TypingAreaProps> = ({ code, onComplete }) => {
     useEffect(() => {
         if (isCompleted) {
             soundEngine.playSuccess();
+            // Call accuracy callback if provided
+            if (onCompleteWithAccuracy) {
+                onCompleteWithAccuracy(accuracy);
+            }
         }
-    }, [isCompleted]);
+    }, [isCompleted, accuracy, onCompleteWithAccuracy]);
 
     // Check for IME Mismatch (Korean vs English)
     useEffect(() => {
