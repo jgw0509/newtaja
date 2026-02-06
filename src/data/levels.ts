@@ -948,159 +948,899 @@ print(s.name, s.is_pass())`,
 ];
 
 export const HTML_LEVELS: LevelData[] = [
-    {
-        id: 'html-0',
-        title: "Lv.0: HTML 시작",
-        description: "웹 페이지의 뼈대를 만드는 HTML의 기본 구조를 익힙니다.",
-        concept: {
-            title: "웹의 기본, 전설의 시작",
-            content: `[Lv.0: HTML 시작]
-
-**HTML (HyperText Markup Language)**
-웹 페이지를 만들기 위한 가장 기본적인 언어입니다.
-
-**기본 태그:**
-- <html>: HTML 문서의 시작과 끝
-- <head>: 제목이나 스타일 등 설정 정보
-- <body>: 실제 화면에 보여지는 내용
-
-**목표:**
-HTML 기본 구조를 오타 없이 입력해보세요.
-`
-        },
-        missionCode: `<html>
-  <head>
-  </head>
-  <body>
-    Hello HTML
-  </body>
-</html>`,
-        quizzes: [
-            {
-                id: 'html-0-1',
-                question: "실제 화면에 표시되는 내용은 어디에 작성하나요?",
-                options: ["<head>", "<body>", "<title>", "<html>"],
-                answer: "<body>",
-                explanation: "<body> 태그 안에 작성된 내용만 웹 브라우저 화면에 보입니다."
-            }
-        ]
-    },
+    // 🟡 Lv 1 ~ 5 : 텍스트와 기본 태그
     {
         id: 'html-1',
-        title: "Lv.1: 제목과 본문",
-        description: "제목(h1)과 문단(p) 태그를 사용하여 글을 작성합니다.",
+        title: "Lv.1: 텍스트 출력과 줄바꿈",
+        description: "제목(h1~h6), 본문(p), 줄바꿈(br), 구분선(hr)을 배웁니다.",
         concept: {
-            title: "글쓰기 태그",
-            content: `[Lv.1: 제목과 본문]
+            title: "글쓰기의 기본",
+            content: `[Lv.1: 텍스트 태그]
 
 **주요 태그:**
-- h1 ~ h6: 제목 (Heading). 숫자가 작을수록 큽니다.
-- p: 문단 (Paragraph). 일반적인 글을 쓸 때 사용합니다.
-
-태그는 항상 <태그>로 열고 </태그>로 닫아야 합니다 (대부분).
-`
+- <h1> ~ <h6>: 제목 (Heading). 1이 가장 중요하고 큼.
+- <p>: 문단 (Paragraph).
+- <br>: 줄바꿈 (Break). 닫는 태그 없음.
+- <hr>: 가로 구분선 (Horizontal Rule). 닫는 태그 없음.`
         },
-        missionCode: `<h1>나의 첫 웹사이트</h1>
-<p>안녕하세요!</p>
-<h2>자기소개</h2>
-<p>HTML 배우는 중입니다.</p>`,
+        missionCode: `<h1>나의 첫 웹페이지</h1>
+<hr>
+<p>안녕하세요.<br>HTML을 배웁니다.</p>
+<h2>소제목입니다</h2>`,
         quizzes: [
             {
                 id: 'html-1-1',
-                question: "가장 큰 제목을 나타내는 태그는?",
-                options: ["<h6>", "<h0>", "<h1>", "<title>"],
-                answer: "<h1>",
-                explanation: "h1이 가장 크고 중요한 제목이며, h6까지 작아집니다."
+                question: "줄바꿈을 할 때 사용하는 태그는?",
+                options: ["<lb>", "<br>", "<p>", "<enter>"],
+                answer: "<br>",
+                explanation: "Line Break의 약자인 <br>을 사용합니다."
             }
         ]
     },
     {
         id: 'html-2',
-        title: "Lv.2: 링크와 이미지",
-        description: "다른 페이지로 이동하거나 이미지를 넣는 법을 배웁니다.",
+        title: "Lv.2: 텍스트 강조",
+        description: "글자를 굵게(strong) 하거나 기울여(em) 강조합니다.",
         concept: {
-            title: "연결고리와 그림",
-            content: `[Lv.2: a 태그와 img 태그]
+            title: "중요한 부분 표시하기",
+            content: `[Lv.2: 강조 태그]
 
-**문법:**
-- <a href="주소">링크 텍스트</a>: 클릭하면 이동합니다.
-- <img src="이미지주소">: 이미지를 표시합니다.
-
-img 태그는 닫는 태그(</img>)가 따로 없습니다!
-`
+**태그:**
+- <strong>: 굵게 강조 (중요한 내용)
+- <em>: 기울임 강조 (강조하고 싶은 어조)
+- <span>: 특별한 의미 없이 스타일을 줄 때 사용`
         },
-        missionCode: `<a href="https://google.com">구글로 가기</a>
-<img src="logo.png">`,
+        missionCode: `<p>이것은 <strong>매우 중요한</strong> 내용입니다.</p>
+<p>이것은 <em>강조하고 싶은</em> 내용입니다.</p>
+<p><span>스타일 적용</span></p>`,
         quizzes: [
             {
                 id: 'html-2-1',
-                question: "링크를 만들 때 사용하는 속성은?",
-                options: ["src", "link", "href", "url"],
-                answer: "href",
-                explanation: "Hyper Reference의 약자로 href 속성에 주소를 적습니다."
+                question: "텍스트를 굵게 표시하고 싶을 때 사용하는 태그는?",
+                options: ["<b>", "<strong>", "<bold>", "<heavy>"],
+                answer: "<strong>",
+                explanation: "<b>도 굵게 만들지만, <strong>은 '중요하다'는 의미를 포함합니다."
             }
         ]
     },
     {
         id: 'html-3',
         title: "Lv.3: 리스트 만들기",
-        description: "목록을 만드는 ul, ol, li 태그를 배웁니다.",
+        description: "순서 있는 목록(ol)과 없는 목록(ul)을 만듭니다.",
         concept: {
             title: "목록 정리",
             content: `[Lv.3: 리스트]
 
-**종류:**
-- ul (Unordered List): 순서 없는 목록 (점)
-- ol (Ordered List): 순서 있는 목록 (1, 2, 3...)
-- li (List Item): 각 항목
-
-ul 안에 li를 여러 개 넣어서 사용합니다.
-`
+**구조:**
+- <ul>: 순서 없는 목록 (점)
+- <ol>: 순서 있는 목록 (숫자)
+- <li>: 목록의 각 항목 (List Item)`
         },
-        missionCode: `<ul>
-  <li>사과</li>
-  <li>바나나</li>
+        missionCode: `<h4>장보기 목록</h4>
+<ul>
+  <li>우유</li>
+  <li>빵</li>
 </ul>
+<h4>할 일 순서</h4>
 <ol>
-  <li>준비</li>
-  <li>시작</li>
+  <li>씻기</li>
+  <li>밥 먹기</li>
 </ol>`,
         quizzes: [
             {
                 id: 'html-3-1',
-                question: "순서가 있는(번호가 매겨지는) 목록은?",
-                options: ["<ul>", "<dl>", "<ol>", "<li>"],
-                answer: "<ol>",
-                explanation: "Ordered List의 약자인 <ol>을 사용합니다."
+                question: "목록의 항목을 나타내는 태그는?",
+                options: ["<list>", "<li>", "<ul>", "<item>"],
+                answer: "<li>",
+                explanation: "List Item의 약자인 <li>를 사용합니다."
             }
         ]
     },
     {
         id: 'html-4',
-        title: "Lv.4: 입력 양식 (Input)",
-        description: "사용자 입력을 받는 input 태그를 알아봅니다.",
+        title: "Lv.4: 링크와 이미지",
+        description: "다른 페이지로 연결(a)하고 이미지(img)를 넣습니다.",
         concept: {
-            title: "사용자 입력 받기",
-            content: `[Lv.4: Input]
+            title: "연결과 시각화",
+            content: `[Lv.4: 미디어와 링크]
 
-**다양한 타입:**
-- <input type="text">: 글자 입력
-- <input type="password">: 비밀번호 (안 보임)
-- <input type="checkbox">: 체크박스
-- <button>: 클릭 가능한 버튼
-
-`
+**핵심 속성:**
+- <a href="주소">: 링크 이동 경로
+- <img src="주소" alt="설명">: 이미지 경로와 대체 텍스트
+- alt 속성은 이미지가 안 보일 때 대신 글자를 보여줍니다.`
         },
-        missionCode: `<input type="text" placeholder="이름">
-<input type="password">
-<button>로그인</button>`,
+        missionCode: `<a href="https://google.com">구글로 이동</a>
+<br>
+<img src="https://via.placeholder.com/150" alt="예시 이미지">`,
         quizzes: [
             {
                 id: 'html-4-1',
-                question: "비밀번호 입력 창을 만들 때 type은?",
-                options: ["secret", "hide", "password", "text"],
-                answer: "password",
-                explanation: "type='password'로 설정하면 입력한 글자가 별표나 점으로 가려집니다."
+                question: "이미지 태그에서 이미지를 설명하는 속성은?",
+                options: ["title", "info", "alt", "desc"],
+                answer: "alt",
+                explanation: "alternative text(대체 텍스트)의 약자인 alt를 사용합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-5',
+        title: "Lv.5: 자기소개 페이지",
+        description: "지금까지 배운 태그들로 간단한 자기소개를 만듭니다.",
+        concept: {
+            title: "미니 프로젝트",
+            content: `[Lv.5: 자기소개]
+
+제목, 이미지, 리스트를 조합하여
+나만의 페이지를 구성해보세요.`
+        },
+        missionCode: `<h1>홍길동</h1>
+<p>안녕하세요, <strong>웹 개발자</strong>를 꿈꾸는 홍길동입니다.</p>
+<hr>
+<h3>취미</h3>
+<ul>
+  <li>코딩</li>
+  <li>독서</li>
+</ul>`,
+        quizzes: [
+            {
+                id: 'html-5-1',
+                question: "여러 태그를 함께 사용할 수 있나요?",
+                options: ["아니오", "네, 얼마든지 가능합니다", "3개까지만 가능", "같은 태그만 가능"],
+                answer: "네, 얼마든지 가능합니다",
+                explanation: "HTML 태그들은 서로 중첩되거나 나열되어 복잡한 문서를 만듭니다."
+            }
+        ]
+    },
+
+    // 🟡 Lv 6 ~ 10 : 웹 문서 구조 이해
+    {
+        id: 'html-6',
+        title: "Lv.6: 구역 나누기",
+        description: "div와 section으로 의미 있는 구역을 나눕니다.",
+        concept: {
+            title: "영역 분할",
+            content: `[Lv.6: div와 section]
+
+- <div>: 의미 없는 단순 구역 (Division)
+- <section>: 주제별 구역
+- 구역을 묶어서 스타일을 주거나 관리하기 편하게 합니다.`
+        },
+        missionCode: `<section>
+  <h2>소식</h2>
+  <div>첫 번째 소식입니다.</div>
+  <div>두 번째 소식입니다.</div>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-6-1',
+                question: "특별한 의미 없이 묶을 때 쓰는 태그는?",
+                options: ["<section>", "<div>", "<p>", "<br>"],
+                answer: "<div>",
+                explanation: "가장 많이 쓰이는 범용 컨테이너 태그입니다."
+            }
+        ]
+    },
+    {
+        id: 'html-7',
+        title: "Lv.7: 시맨틱 태그",
+        description: "header, nav, main, footer 등 의미 있는 태그를 사용합니다.",
+        concept: {
+            title: "의미 있는 구조",
+            content: `[Lv.7: 시맨틱 태그]
+
+검색 엔진과 개발자가 이해하기 쉬운 태그들:
+- <header>: 머리말 (로고, 메뉴)
+- <nav>: 네비게이션 (링크 모음)
+- <main>: 본문 핵심 내용
+- <footer>: 꼬리말 (저작권, 연락처)`
+        },
+        missionCode: `<header>
+  <h1>우리 사이트</h1>
+</header>
+<main>
+  <p>환영합니다!</p>
+</main>
+<footer>
+  CopyRight 2026
+</footer>`,
+        quizzes: [
+            {
+                id: 'html-7-1',
+                question: "페이지의 바닥글(저작권 등)을 넣는 태그는?",
+                options: ["<bottom>", "<footer>", "<end>", "<tail>"],
+                answer: "<footer>",
+                explanation: "footer 태그가 바닥글 영역을 의미합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-8',
+        title: "Lv.8: 표 만들기",
+        description: "table, tr, th, td로 데이터를 표로 정리합니다.",
+        concept: {
+            title: "데이터 테이블",
+            content: `[Lv.8: 테이블]
+
+- <table>: 표 시작
+- <tr>: 행 (Table Row)
+- <th>: 제목 칸 (Table Header)
+- <td>: 데이터 칸 (Table Data)`
+        },
+        missionCode: `<table border="1">
+  <tr>
+    <th>이름</th> <th>나이</th>
+  </tr>
+  <tr>
+    <td>철수</td> <td>20</td>
+  </tr>
+  <tr>
+    <td>영희</td> <td>22</td>
+  </tr>
+</table>`,
+        quizzes: [
+            {
+                id: 'html-8-1',
+                question: "표의 가로 한 줄(행)을 만드는 태그는?",
+                options: ["<td>", "<th>", "<tr>", "<rw>"],
+                answer: "<tr>",
+                explanation: "Table Row의 약자입니다."
+            }
+        ]
+    },
+    {
+        id: 'html-9',
+        title: "Lv.9: 폼 만들기",
+        description: "input, button, textarea로 사용자 입력을 받습니다.",
+        concept: {
+            title: "입력 양식",
+            content: `[Lv.9: Form]
+
+- <form>: 입력 양식 전체 감싸기
+- <input>: 한 줄 입력 (텍스트, 비번)
+- <textarea>: 여러 줄 입력 (메시지 등)
+- <button>: 제출 버튼`
+        },
+        missionCode: `<form>
+  <label>이름: <input type="text"></label>
+  <br>
+  <textarea placeholder="메시지를 남겨주세요"></textarea>
+  <button type="submit">전송</button>
+</form>`,
+        quizzes: [
+            {
+                id: 'html-9-1',
+                question: "여러 줄의 긴 글을 입력받을 때 쓰는 태그는?",
+                options: ["<input>", "<textarea>", "<text>", "<long>"],
+                answer: "<textarea>",
+                explanation: "게시글 본문이나 댓글처럼 긴 텍스트를 입력받을 때 사용합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-10',
+        title: "Lv.10: 로그인 페이지",
+        description: "구조 태그와 폼을 이용하여 로그인 화면을 완성합니다.",
+        concept: {
+            title: "구조 종합 실습 + CSS 맛보기",
+            content: `[Lv.10: 로그인 미션]
+
+header, main, footer 구조 안에
+로그인 폼을 예쁘게(?) 배치해봅시다.
+style 속성을 써서 버튼 색도 살짝 바꿔볼까요?`
+        },
+        missionCode: `<header><h1>로그인</h1></header>
+<main>
+  <form>
+    <div><input placeholder="ID"></div>
+    <div><input type="password" placeholder="PW"></div>
+    <button style="color: blue">LOGIN</button>
+  </form>
+</main>
+<footer>서비스 이용약관</footer>`,
+        quizzes: [
+            {
+                id: 'html-10-1',
+                question: "태그에 직접 스타일(색상 등)을 줄 때 쓰는 속성은?",
+                options: ["css", "style", "design", "color"],
+                answer: "style",
+                explanation: "인라인 스타일이라고 하며, style 속성에 CSS 코드를 적을 수 있습니다."
+            }
+        ]
+    },
+
+    // 🟠 Lv 11 ~ 15 : 실전 웹 구조 제작
+    {
+        id: 'html-11',
+        title: "Lv.11: 블로그 글 구조",
+        description: "블로그 포스트의 시맨틱한 구조를 작성합니다.",
+        concept: {
+            title: "Article과 Header",
+            content: `[Lv.11: 블로그 구조]
+
+- <article>: 독립적인 글 컨텐츠
+- 내부에 <header>(제목, 날짜), <section>(본문), <footer>(태그) 등을 가질 수 있습니다.`
+        },
+        missionCode: `<article>
+  <header>
+    <h2>여행 일기</h2>
+    <span>2026.02.06</span>
+  </header>
+  <p>오늘은 바다에 갔다.</p>
+  <footer>#여행 #바다</footer>
+</article>`,
+        quizzes: [
+            {
+                id: 'html-11-1',
+                question: "독립적으로 배포 가능한 콘텐츠(뉴스, 블로그 글) 태그는?",
+                options: ["<section>", "<article>", "<div>", "<main>"],
+                answer: "<article>",
+                explanation: "독립적인 의미를 가지는 글 덩어리는 article이 적합합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-12',
+        title: "Lv.12: 상품 상세 페이지",
+        description: "쇼핑몰 상품 페이지의 뼈대를 만듭니다.",
+        concept: {
+            title: "상품 정보 구조화",
+            content: `[Lv.12: 상품 페이지]
+
+이미지 영역과 정보 영역(상품명, 가격, 버튼)을 나눕니다.
+시각정보와 텍스트 정보를 구조적으로 분리하는 것이 좋습니다.`
+        },
+        missionCode: `<section>
+  <div class="image">
+    <img src="shirt.jpg" alt="파란 셔츠">
+  </div>
+  <div class="info">
+    <h2>파란색 여름 셔츠</h2>
+    <strong>29,000원</strong>
+    <button>장바구니 담기</button>
+  </div>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-12-1',
+                question: "가격 정보를 강조하고 싶을 때 적절한 태그는?",
+                options: ["<strong>", "<em>", "<mark>", "모두 가능"],
+                answer: "모두 가능",
+                explanation: "의미에 따라 strong(중요), em(강조), mark(하이라이트) 등을 쓸 수 있습니다."
+            }
+        ]
+    },
+    {
+        id: 'html-13',
+        title: "Lv.13: 뉴스 레이아웃",
+        description: "다양한 뉴스 기사가 배치된 레이아웃을 잡습니다.",
+        concept: {
+            title: "그리드형 리스트",
+            content: `[Lv.13: 뉴스 리스트]
+
+여러 개의 <article>을 <section>으로 묶어서 '최신 뉴스' 섹션을 만듭니다.
+작은 기사 여러 개를 나열하는 구조입니다.`
+        },
+        missionCode: `<section>
+  <h3>Latest News</h3>
+  <article>
+    <h4>속보: HTML 너무 재밌어</h4>
+  </article>
+  <article>
+    <h4>날씨: 내일도 맑음</h4>
+  </article>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-13-1',
+                question: "여러 소제목(h3, h4)은 h1, h2 하위에 있어야 하나요?",
+                options: ["네, 계층 구조를 지켜야 합니다", "아니오, 마음대로 써도 됩니다", "크기만 맞으면 됩니다"],
+                answer: "네, 계층 구조를 지켜야 합니다",
+                explanation: "문서의 논리적 구조를 위해 제목 태그의 순서를 지키는 것이 좋습니다."
+            }
+        ]
+    },
+    {
+        id: 'html-14',
+        title: "Lv.14: 영상/오디오 미디어",
+        description: "video, audio 태그로 멀티미디어를 삽입합니다.",
+        concept: {
+            title: "Multimedia",
+            content: `[Lv.14: 비디오/오디오]
+
+- <video src="..." controls>: 비디오 플레이어
+- <audio src="..." controls>: 오디오 플레이어
+- controls 속성이 있어야 재생 버튼이 보입니다.`
+        },
+        missionCode: `<video controls width="400">
+  <source src="movie.mp4" type="video/mp4">
+  비디오를 지원하지 않는 브라우저입니다.
+</video>`,
+        quizzes: [
+            {
+                id: 'html-14-1',
+                question: "비디오에 재생/정지 버튼을 보이게 하는 속성은?",
+                options: ["play", "show", "buttons", "controls"],
+                answer: "controls",
+                explanation: "이 속성이 있어야 사용자가 제어할 수 있는 UI가 나타납니다."
+            }
+        ]
+    },
+    {
+        id: 'html-15',
+        title: "Lv.15: 종합 구조 설계",
+        description: "헤더, 사이드바, 본문, 푸터를 모두 포함한 페이지를 만듭니다.",
+        concept: {
+            title: "전체 레이아웃",
+            content: `[Lv.15: 종합 실습]
+
+지금까지 배운 시맨틱 태그를 총동원하여
+완벽한 구조의 웹 페이지 뼈대를 작성합니다.`
+        },
+        missionCode: `<header>로고</header>
+<div class="row">
+  <nav>메뉴 목록</nav>
+  <main>
+    <section>컨텐츠 A</section>
+    <section>컨텐츠 B</section>
+  </main>
+  <aside>광고</aside>
+</div>
+<footer>바닥글</footer>`,
+        quizzes: [
+            {
+                id: 'html-15-1',
+                question: "시맨틱 태그를 사용하는 주된 이유는?",
+                options: ["코드가 짧아져서", "검색엔진 최적화(SEO)와 접근성", "브라우저 속도 향상", "멋있어서"],
+                answer: "검색엔진 최적화(SEO)와 접근성",
+                explanation: "기계(검색엔진, 스크린리더)가 문서 내용을 잘 이해하도록 돕습니다."
+            }
+        ]
+    },
+
+    // 🔴 Lv 16 ~ 20 : SEO & 접근성 & 시맨틱 설계
+    {
+        id: 'html-16',
+        title: "Lv.16: SEO 기초",
+        description: "검색 엔진 최적화를 위한 title, meta 태그를 배웁니다.",
+        concept: {
+            title: "검색에 잘 걸리는 법",
+            content: `[Lv.16: Head 태그]
+
+<head> 안에 들어가는 정보들:
+- <title>: 브라우저 탭 제목, 검색 결과 제목
+- <meta name="description">: 페이지 설명 (검색 결과 미리보기)`
+        },
+        missionCode: `<html>
+<head>
+  <title>최고의 HTML 강의</title>
+  <meta name="description" content="HTML 기초부터 실전까지">
+</head>
+<body>
+  <h1>내용...</h1>
+</body>
+</html>`,
+        quizzes: [
+            {
+                id: 'html-16-1',
+                question: "검색 결과에 나오는 페이지 설명은 어느 태그에?",
+                options: ["<title>", "<meta name='description'>", "<h1>", "<body>"],
+                answer: "<meta name='description'>",
+                explanation: "메타 데이터를 통해 페이지 요약 정보를 제공합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-17',
+        title: "Lv.17: 웹 접근성",
+        description: "모두를 위한 웹을 만드는 alt, aria 속성을 알아봅니다.",
+        concept: {
+            title: "누구나 사용할 수 있게",
+            content: `[Lv.17: 접근성(Accessibility)]
+
+- 이미지에는 반드시 alt 속성 제공
+- 스크린 리더 사용자를 위한 배려
+- aria-label 등의 속성으로 추가 정보 제공`
+        },
+        missionCode: `<button aria-label="닫기">X</button>
+<img src="chart.png" alt="2026년 매출 성장 그래프">`,
+        quizzes: [
+            {
+                id: 'html-17-1',
+                question: "'X'라고만 적힌 닫기 버튼을 스크린리더가 잘 읽게 하려면?",
+                options: ["제목을 단다", "aria-label 속성 사용", "alt 속성 사용", "그냥 둔다"],
+                answer: "aria-label 속성 사용",
+                explanation: "화면 텍스트(X) 대신 의미(닫기)를 전달하기 위해 aria-label을 씁니다."
+            }
+        ]
+    },
+    {
+        id: 'html-18',
+        title: "Lv.18: 문서 구조 최적화",
+        description: "Heading 태그의 계층 구조를 올바르게 잡습니다.",
+        concept: {
+            title: "제목의 위계 질서",
+            content: `[Lv.18: Heading Hierarchy]
+
+- h1은 페이지당 1개만 쓰는 것이 정석
+- h2 안에 h3, 그 안에 h4...
+- 순서를 건너뛰지 않는 것이 중요합니다 (h2 다음에 바로 h4 X)`
+        },
+        missionCode: `<h1>사이트 제목</h1>
+<section>
+  <h2>섹션 제목</h2>
+  <article>
+    <h3>기사 제목</h3>
+  </article>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-18-1',
+                question: "h1 태그는 페이지에 몇 개가 적당한가요?",
+                options: ["1개", "많을수록 좋다", "없어도 된다", "섹션마다 1개씩"],
+                answer: "1개",
+                explanation: "핵심 주제 1개를 h1으로 잡는 것이 SEO와 구조상 가장 좋습니다."
+            }
+        ]
+    },
+    {
+        id: 'html-19',
+        title: "Lv.19: 유지보수 설계",
+        description: "주석과 깔끔한 들여쓰기로 읽기 좋은 코드를 만듭니다.",
+        concept: {
+            title: "미래의 나를 위한 배려",
+            content: `[Lv.19: Clean Code]
+
+- <!-- 주석 -->: 설명 달기
+- 들여쓰기(Indent): 구조 파악 쉽게 하기
+- 의미 있는 클래스 이름 짓기`
+        },
+        missionCode: `<!-- 메인 네비게이션 -->
+<nav class="main-menu">
+  <ul>
+    <li>홈</li>
+    <li>소개</li>
+  </ul>
+</nav>`,
+        quizzes: [
+            {
+                id: 'html-19-1',
+                question: "HTML 주석을 쓰는 방법은?",
+                options: ["// 주석", "/* 주석 */", "<!-- 주석 -->", "# 주석"],
+                answer: "<!-- 주석 -->",
+                explanation: "HTML의 주석은 <!-- 내용 --> 형태입니다."
+            }
+        ]
+    },
+    {
+        id: 'html-20',
+        title: "Lv.20: 전문가 미션",
+        description: "접근성과 SEO를 모두 갖춘 완벽한 아티클 마크업입니다.",
+        concept: {
+            title: "Expert Mission",
+            content: `[Lv.20: 마스터 피스]
+
+단순히 화면에 나오는 게 아니라,
+구조와 의미, 접근성을 모두 챙긴
+'진짜' 코드를 작성해봅시다.`
+        },
+        missionCode: `<article>
+  <h1 class="title">웹 표준의 중요성</h1>
+  <img src="std.png" alt="웹 표준 로고">
+  <p>모두가 평등한 웹을 위하여...</p>
+  <a href="#" aria-label="웹 표준 더 알아보기">더보기 &rarr;</a>
+</article>`,
+        quizzes: [
+            {
+                id: 'html-20-1',
+                question: "좋은 HTML 마크업이란?",
+                options: ["화면에 예쁘게 나오는 것", "태그를 많이 쓰는 것", "구조와 의미가 명확한 것", "짧은 것"],
+                answer: "구조와 의미가 명확한 것",
+                explanation: "CSS 없이도 내용을 이해할 수 있는 구조적 마크업이 핵심입니다."
+            }
+        ]
+    },
+
+    // 🟣 Lv 21 ~ 30 : 실무형 프로젝트
+    {
+        id: 'html-21',
+        title: "Lv.21: 랜딩 페이지",
+        description: "제품을 소개하는 랜딩 페이지의 긴 스크롤 구조를 짭니다.",
+        concept: {
+            title: "랜딩 페이지 구조",
+            content: `[Lv.21: Landing Page]
+
+Hero 섹션(대문) -> 특징 소개 -> 후기 -> CTA(행동 유도)
+순서로 이어지는 흐름을 섹션별로 나눕니다.`
+        },
+        missionCode: `<header class="hero">
+  <h1>우리 제품 짱</h1>
+  <button>구매하기</button>
+</header>
+<section class="features">
+  <h2>특징 3가지</h2>
+</section>
+<section class="reviews">
+  <h2>사용자 후기</h2>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-21-1',
+                question: "가장 상단에서 시선을 끄는 큰 섹션을 보통 뭐라고 하나요?",
+                options: ["Footer", "Hero Section", "Sidebar", "Nav"],
+                answer: "Hero Section",
+                explanation: "랜딩 페이지의 얼굴이 되는 대형 배너 영역을 Hero라고 부릅니다."
+            }
+        ]
+    },
+    {
+        id: 'html-22',
+        title: "Lv.22: 블로그 메인",
+        description: "헤더, 추천 글, 글 목록, 사이드바가 있는 복합 레이아웃입니다.",
+        concept: {
+            title: "블로그 메인",
+            content: `[Lv.22: Blog Home]
+
+복잡한 정보를 카드 형태로 나열하거나
+사이드바를 배치하는 전형적인 블로그 구조입니다.`
+        },
+        missionCode: `<div class="wrapper">
+  <main>
+    <article class="card">글 1</article>
+    <article class="card">글 2</article>
+  </main>
+  <aside>
+    <div class="profile">프로필</div>
+    <div class="category">카테고리</div>
+  </aside>
+</div>`,
+        quizzes: [
+            {
+                id: 'html-22-1',
+                question: "블로그 글 목록의 각 카드를 감싸기에 좋은 태그는?",
+                options: ["<span>", "<article>", "<form>", "<input>"],
+                answer: "<article>",
+                explanation: "각 카드가 하나의 요약된 글 컨텐츠이므로 article이 적합합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-23',
+        title: "Lv.23: 관리자 페이지",
+        description: "데이터 테이블 표와 컨트롤 패널이 있는 복잡한 화면입니다.",
+        concept: {
+            title: "Admin Panel",
+            content: `[Lv.23: 관리자 화면]
+
+데이터를 보여주는 Table과
+검색 필터 Form이 조합된 업무용 화면 구조입니다.`
+        },
+        missionCode: `<section class="search">
+  <form><input placeholder="검색"></form>
+</section>
+<section class="data">
+  <table>
+    <thead><tr><th>ID</th><th>상태</th></tr></thead>
+    <tbody><tr><td>1</td><td>활성</td></tr></tbody>
+  </table>
+</section>`,
+        quizzes: [
+            {
+                id: 'html-23-1',
+                question: "테이블의 머리글(헤더 그룹)을 감싸는 태그는?",
+                options: ["<thead>", "<header>", "<th>", "Top"],
+                answer: "<thead>",
+                explanation: "Table Head의 약자로, 본문(tbody)과 구분하기 위해 사용합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-24',
+        title: "Lv.24: 커뮤니티 게시판",
+        description: "게시글 목록과 페이지네이션(번호 이동) 구조를 만듭니다.",
+        concept: {
+            title: "게시판 목록",
+            content: `[Lv.24: Board]
+
+게시글 리스트 밑에
+[1] [2] [3] 과 같은 페이지 이동 네비게이션이 필요합니다.`
+        },
+        missionCode: `<div class="board-list">
+  <ul>
+    <li>10. 공지사항</li>
+    <li>9. 가입인사</li>
+  </ul>
+</div>
+<nav class="pagination">
+  <a href="#">&lt;</a>
+  <a href="#" class="active">1</a>
+  <a href="#">2</a>
+  <a href="#">&gt;</a>
+</nav>`,
+        quizzes: [
+            {
+                id: 'html-24-1',
+                question: "페이지 번호 이동 링크들을 감싸는 태그로 적절한 것은?",
+                options: ["<div>", "<nav>", "<section>", "<aside>"],
+                answer: "<nav>",
+                explanation: "사이트 탐색을 위한 링크 모음이므로 nav가 가장 시맨틱합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-25',
+        title: "Lv.25: 반응형 구조 준비",
+        description: "모바일과 데스크탑을 모두 고려한 유연한 컨테이너 구조를 잡습니다.",
+        concept: {
+            title: "Responsive Ready",
+            content: `[Lv.25: 유연한 구조]
+
+화면 크기에 따라 배치가 바뀔 수 있도록
+논리적인 그룹핑(Grouping)을 잘 해두어야 합니다.`
+        },
+        missionCode: `<div class="responsive-wrapper">
+  <header class="mobile-header">...</header>
+  <div class="contentgrid">
+    <div class="box">A</div>
+    <div class="box">B</div>
+    <div class="box">C</div>
+  </div>
+</div>`,
+        quizzes: [
+            {
+                id: 'html-25-1',
+                question: "반응형 웹을 위해 HTML에서 준비할 것은?",
+                options: ["CSS를 다 쓴다", "구조적 그룹핑을 잘한다", "img 태그를 안 쓴다", "table로 레이아웃 잡기"],
+                answer: "구조적 그룹핑을 잘한다",
+                explanation: "CSS로 레이아웃을 변경하기 쉽도록 div 등으로 그룹을 잘 지어놔야 합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-26',
+        title: "Lv.26: 로그인/가입 폼 심화",
+        description: "유효성 검사, 드롭다운, 약관 동의 등 실제 서비스 수준의 폼을 구현합니다.",
+        concept: {
+            title: "Complex Form",
+            content: `[Lv.26: 고급 폼]
+
+- <select>: 드롭다운 메뉴 (옵션 선택)
+- <input type="checkbox">: 체크박스
+- required: 필수 입력 속성`
+        },
+        missionCode: `<form>
+  <select>
+    <option>Email 선택</option>
+    <option>gmail.com</option>
+  </select>
+  <label>
+    <input type="checkbox" required> 약관 동의
+  </label>
+</form>`,
+        quizzes: [
+            {
+                id: 'html-26-1',
+                question: "여러 옵션 중 하나를 선택하는 드롭다운 메뉴 태그는?",
+                options: ["<input>", "<select>", "<option>", "<list>"],
+                answer: "<select>",
+                explanation: "select 태그 안에 여러 option을 넣어 만듭니다."
+            }
+        ]
+    },
+    {
+        id: 'html-27',
+        title: "Lv.27: 대시보드 구조 (Advanced)",
+        description: "사이드바와 메인 컨텐츠가 있는 관리자 화면 구조입니다.",
+        concept: {
+            title: "사이드바와 메인",
+            content: `[Lv.27: 2단 레이아웃]
+
+- <aside>: 옆쪽의 별도 컨텐츠 (사이드바, 광고 등)
+- <main>: 주요 컨텐츠
+이 둘을 나란히 배치하는 구조를 잡아봅니다.`
+        },
+        missionCode: `<div class="container">
+  <aside>
+    <ul>
+      <li>메뉴 1</li>
+      <li>메뉴 2</li>
+    </ul>
+  </aside>
+  <main>
+    <h2>통계 차트 영역</h2>
+    <p>그래프가 들어갈 자리</p>
+  </main>
+</div>`,
+        quizzes: [
+            {
+                id: 'html-27-1',
+                question: "본문 과는 별개인 사이드 컨텐츠 태그는?",
+                options: ["<side>", "<aside>", "<nav>", "<section>"],
+                answer: "<aside>",
+                explanation: "페이지의 주 내용과 간접적으로 연관된 부분(사이드바 등)을 나타냅니다."
+            }
+        ]
+    },
+    {
+        id: 'html-28',
+        title: "Lv.28: iframe 임베딩",
+        description: "유튜브나 지도를 내 페이지에 삽입하는 iframe을 사용합니다.",
+        concept: {
+            title: "창 속의 창",
+            content: `[Lv.28: iframe]
+
+외부 웹페이지나 컨텐츠를 내 페이지 안의
+작은 창으로 보여줄 때 사용합니다.`
+        },
+        missionCode: `<iframe 
+  src="https://www.google.com/maps/embed..." 
+  width="600" 
+  height="450">
+</iframe>`,
+        quizzes: [
+            {
+                id: 'html-28-1',
+                question: "iframe 사용 시 보안을 위해 권장되는 속성은?",
+                options: ["sandbox", "secure", "lock", "safe"],
+                answer: "sandbox",
+                explanation: "iframe 내부의 스크립트 실행 등을 제한하여 보안을 강화합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-29',
+        title: "Lv.29: HTML + CSS 연계",
+        description: "디자인 입히기 좋은 구조로 HTML 클래스 네이밍을 설계합니다.",
+        concept: {
+            title: "스타일링을 위한 마크업",
+            content: `[Lv.29: Class Naming]
+
+div.div.div 처럼 막 쓰지 않고
+<div class="card-list">
+  <div class="card-item">
+처럼 의미 있는 이름을 붙입니다.`
+        },
+        missionCode: `<nav class="navbar">
+  <a href="#" class="nav-brand">Logo</a>
+  <ul class="nav-menu">
+    <li class="nav-item">Menu</li>
+  </ul>
+</nav>`,
+        quizzes: [
+            {
+                id: 'html-29-1',
+                question: "class 속성의 주된 용도는?",
+                options: ["CSS 스타일링 및 JS 선택자", "서버 전송용", "검색엔진용", "아무 의미 없음"],
+                answer: "CSS 스타일링 및 JS 선택자",
+                explanation: "특정 요소들을 그룹화하여 디자인하거나 동작을 줄 때 사용합니다."
+            }
+        ]
+    },
+    {
+        id: 'html-30',
+        title: "Lv.30: 마스터 프로젝트",
+        description: "HTML의 모든 요소를 활용하여 실제 서비스 메인 페이지 구조를 잡습니다.",
+        concept: {
+            title: "Real World HTML",
+            content: `[Lv.30: 최종 졸업]
+
+헤더, 히어로, 기능 소개, 추천, 푸터까지...
+가어 보이는 완벽한 웹페이지 구조를
+직접 완성해보세요!`
+        },
+        missionCode: `<header>...</header>
+<main>
+  <section class="hero">...</section>
+  <section class="features">...</section>
+  <section class="pricing">...</section>
+</main>
+<footer>...</footer>`,
+        quizzes: [
+            {
+                id: 'html-30-1',
+                question: "HTML 학습을 마치며, 가장 중요한 것은?",
+                options: ["모든 태그 외우기", "시맨틱(의미)에 맞는 올바른 구조 짜기", "빨리 치기", "영어 잘하기"],
+                answer: "시맨틱(의미)에 맞는 올바른 구조 짜기",
+                explanation: "태그는 찾아보면 됩니다. 중요한 것은 컨텐츠의 의미에 맞는 '구조'를 설계하는 능력입니다."
             }
         ]
     }

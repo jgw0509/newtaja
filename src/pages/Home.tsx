@@ -1,10 +1,63 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LANGUAGES } from '../data/languages';
+import { useStreak } from '../features/gamification/hooks/useStreak';
+import { useState } from 'react'; // Added import
+import { useAchievements } from '../features/gamification/hooks/useAchievements';
+import { AchievementsModal } from '../features/gamification/components/AchievementsModal'; // Added import
+import { useAuth, LoginModal } from '../features/auth';
 
 export const Home = () => {
+    const { streak, justReachedReward } = useStreak();
+    const { achievements } = useAchievements();
+    const { user, isAuthenticated, logout } = useAuth();
+    const [showAchievements, setShowAchievements] = useState(false); // Added state
+    const [showLoginModal, setShowLoginModal] = useState(false);
+
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center bg-gray-950 text-white">
+        <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center bg-gray-950 text-white relative">
+            {/* Streak & Badge Status */}
+            <div className="absolute top-6 right-6 flex gap-4">
+                {/* Login/User Button */}
+                {isAuthenticated ? (
+                    <div className="bg-gray-900 border border-cyan-500/30 rounded-full px-4 py-2 flex items-center gap-2">
+                        <span className="text-sm text-cyan-400">👤 {user?.username}</span>
+                        <button
+                            onClick={logout}
+                            className="text-xs text-gray-400 hover:text-red-400 transition-colors"
+                            title="로그아웃"
+                        >
+                            로그아웃
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        onClick={() => setShowLoginModal(true)}
+                        className="bg-gray-900 border border-cyan-500/30 rounded-full px-4 py-2 flex items-center gap-2 hover:bg-gray-800 transition-colors"
+                    >
+                        <span className="text-sm text-cyan-400">🔐 로그인</span>
+                    </button>
+                )}
+
+                <div className="bg-gray-900 border border-orange-500/30 rounded-full px-4 py-2 flex items-center gap-2">
+                    <span className="text-xl">🔥</span>
+                    <div>
+                        <div className="text-xs text-gray-400 font-bold uppercase">Day Streak</div>
+                        <div className="text-lg font-bold text-orange-400">{streak.currentStreak}일 연속</div>
+                    </div>
+                </div>
+                <div
+                    onClick={() => setShowAchievements(true)}
+                    className="bg-gray-900 border border-yellow-500/30 rounded-full px-4 py-2 flex items-center gap-2 cursor-pointer hover:bg-gray-800 transition-colors"
+                >
+                    <span className="text-xl">👑</span>
+                    <div>
+                        <div className="text-xs text-gray-400 font-bold uppercase">Badges</div>
+                        <div className="text-lg font-bold text-yellow-400">{achievements.unlockedBadges.length} / 5</div>
+                    </div>
+                </div>
+            </div>
+
             <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -63,6 +116,19 @@ export const Home = () => {
                     </div>
                 </Link>
             </motion.div>
+
+            {/* Achievements Modal */}
+            <AchievementsModal
+                isOpen={showAchievements}
+                onClose={() => setShowAchievements(false)}
+                userAchievements={achievements}
+            />
+
+            {/* Login Modal */}
+            <LoginModal
+                isOpen={showLoginModal}
+                onClose={() => setShowLoginModal(false)}
+            />
         </div>
     );
 };

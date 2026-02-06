@@ -5,4 +5,4 @@ export { ExpBar } from './components/ExpBar';
 export { FeedAnimation } from './components/FeedAnimation';
 export { EvolutionModal } from './components/EvolutionModal';
 export { EVOLUTION_STAGES, EVOLUTION_REQUIREMENTS, getRainbowFood, getRandomEvolutionHint } from './data/petEvolutions';
-export type { PetState, EvolutionStage, Food, FoodType } from './types/pet';
+export type { PetState, EvolutionStage, Food, FoodType, PetType } from './types/pet';

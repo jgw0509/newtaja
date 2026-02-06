@@ -1,26 +1,45 @@
-import type { EvolutionStage, EvolutionRequirement, Food, PetState } from '../types/pet';
+import type { EvolutionStage, EvolutionRequirement, Food, PetState, PetType } from '../types/pet';
 
-// 진화 단계별 데이터
-export const EVOLUTION_STAGES: Record<EvolutionStage, {
+// 진화 단계별 데이터 (Python - 드래곤 -> 주작으로 변경됨)
+export const EVOLUTION_STAGES_PYTHON: Record<EvolutionStage, {
     name: string;
-    emoji: string;
     description: string;
 }> = {
-    egg: { name: '알', emoji: '🥚', description: '아직 깨어나지 않은 신비로운 알' },
-    baby: { name: '아기펫', emoji: '🐣', description: '막 태어난 귀여운 아기' },
-    child: { name: '어린펫', emoji: '🐥', description: '호기심 많은 어린 펫' },
-    teen: { name: '청소년펫', emoji: '🐓', description: '성장 중인 활기찬 펫' },
-    adult: { name: '성인펫', emoji: '🦅', description: '당당하게 성장한 펫' },
-    master: { name: '마스터펫', emoji: '🐉', description: '전설의 마스터 펫!' },
+    egg: { name: '알', description: '남쪽의 열기가 느껴지는 붉은 알.' },
+    baby: { name: '아기 주작', description: '작은 불꽃을 내뿜는 아기 주작.' },
+    child: { name: '어린 주작', description: '날개에 불꽃이 깃들기 시작한 어린 주작.' },
+    teen: { name: '화염 주작', description: '전신이 화염으로 휩싸인 주작.' },
+    adult: { name: '주작', description: '남쪽 하늘을 지배하는 불멸의 주작.' },
+    master: { name: '신수 주작', description: '전설의 신수 주작.' },
 };
+
+// 진화 단계별 데이터 (HTML - 백호)
+export const EVOLUTION_STAGES_HTML: Record<EvolutionStage, {
+    name: string;
+    description: string;
+}> = {
+    egg: { name: '알', description: '서쪽의 기운이 서린 신비한 알.' },
+    baby: { name: '아기 백호', description: '갓 태어난 아기 백호.' },
+    child: { name: '어린 백호', description: '성장하는 어린 백호.' },
+    teen: { name: '날랜 백호', description: '질풍같은 청소년 백호.' },
+    adult: { name: '백호', description: '위대한 수호신 백호.' },
+    master: { name: '신수 백호', description: '전설의 신수 백호.' },
+};
+
+export const EVOLUTION_STAGES = EVOLUTION_STAGES_PYTHON; // 하위 호환성 유지용
+
+export function getEvolutionData(type: PetType, stage: EvolutionStage) {
+    if (type === 'html') return EVOLUTION_STAGES_HTML[stage];
+    return EVOLUTION_STAGES_PYTHON[stage];
+}
 
 // 진화 요구 조건
 export const EVOLUTION_REQUIREMENTS: Record<EvolutionStage, EvolutionRequirement | null> = {
-    egg: { targetStage: 'baby', requiredLevel: 5, requiredQuizzes: 3 },
-    baby: { targetStage: 'child', requiredLevel: 15, requiredQuizzes: 8 },
-    child: { targetStage: 'teen', requiredLevel: 30, requiredQuizzes: 15 },
-    teen: { targetStage: 'adult', requiredLevel: 50, requiredQuizzes: 25 },
-    adult: { targetStage: 'master', requiredLevel: 100, requiredQuizzes: 50 },
+    egg: { targetStage: 'baby', requiredLevel: 3, requiredQuizzes: 3 },
+    baby: { targetStage: 'child', requiredLevel: 7, requiredQuizzes: 8 },
+    child: { targetStage: 'teen', requiredLevel: 12, requiredQuizzes: 15 },
+    teen: { targetStage: 'adult', requiredLevel: 18, requiredQuizzes: 25 },
+    adult: { targetStage: 'master', requiredLevel: 25, requiredQuizzes: 40 },
     master: null, // 최종 단계
 };
 
@@ -70,18 +89,17 @@ export function getRandomEvolutionHint(): string {
 }
 
 // 초기 펫 상태
-export function createInitialPetState(name: string = '코딩펫'): PetState {
+export function createInitialPetState(name: string = '코딩펫', initialLevel: number = 1): PetState {
     return {
         name,
         stage: 'egg',
-        level: 1,
+        level: initialLevel,
         exp: 0,
-        expToNextLevel: calculateExpForLevel(1),
+        expToNextLevel: calculateExpForLevel(initialLevel),
         totalFeedings: 0,
         quizzesPassed: 0,
     };
 }
 
 // localStorage 키
-export const PET_STORAGE_KEY = 'tajahs_pet_state';
-
+export const PET_STORAGE_KEY = 'tajahs_pet_state_v2'; // 키 변경하여 구버전 충돌 방지

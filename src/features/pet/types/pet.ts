@@ -1,3 +1,6 @@
+// 펫 타입
+export type PetType = 'python' | 'html';
+
 // 진화 단계
 export type EvolutionStage = 'egg' | 'baby' | 'child' | 'teen' | 'adult' | 'master';
 

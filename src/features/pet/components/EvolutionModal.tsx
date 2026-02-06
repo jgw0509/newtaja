@@ -1,20 +1,11 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { EvolutionStage } from '../types/pet';
-import { EVOLUTION_STAGES } from '../data/petEvolutions';
-
-// Pet image paths
-const PET_IMAGES: Record<EvolutionStage, string> = {
-    egg: '/pets/egg.png',
-    baby: '/pets/baby.png',
-    child: '/pets/child.png',
-    teen: '/pets/teen.png',
-    adult: '/pets/adult.png',
-    master: '/pets/master.png',
-};
+import type { EvolutionStage, PetType } from '../types/pet';
+import { getEvolutionData } from '../data/petEvolutions';
 
 interface EvolutionModalProps {
     isOpen: boolean;
+    type: PetType;
     fromStage: EvolutionStage;
     toStage: EvolutionStage;
     onClose: () => void;
@@ -22,12 +13,13 @@ interface EvolutionModalProps {
 
 export const EvolutionModal: React.FC<EvolutionModalProps> = ({
     isOpen,
+    type,
     fromStage,
     toStage,
     onClose,
 }) => {
-    const fromData = EVOLUTION_STAGES[fromStage];
-    const toData = EVOLUTION_STAGES[toStage];
+    const fromData = getEvolutionData(type, fromStage);
+    const toData = getEvolutionData(type, toStage);
 
     return (
         <AnimatePresence>
@@ -74,7 +66,7 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
                             >
                                 <div className="w-16 h-16 mb-2">
                                     <img
-                                        src={PET_IMAGES[fromStage]}
+                                        src={`/pets/${type}/${fromStage}.png`}
                                         alt={fromData.name}
                                         className="w-full h-full object-contain"
                                     />
@@ -108,7 +100,7 @@ export const EvolutionModal: React.FC<EvolutionModalProps> = ({
                                     transition={{ duration: 1, repeat: Infinity }}
                                 >
                                     <img
-                                        src={PET_IMAGES[toStage]}
+                                        src={`/pets/${type}/${toStage}.png`}
                                         alt={toData.name}
                                         className="w-full h-full object-contain drop-shadow-lg"
                                     />

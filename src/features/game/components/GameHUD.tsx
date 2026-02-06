@@ -14,6 +14,8 @@ interface GameHUDProps {
     onUseSkill: (skillId: SkillType) => void;
     isPaused: boolean;
     onTogglePause: () => void;
+    mode?: 'infinite' | 'campaign';
+    stageInfo?: string;
 }
 
 export const GameHUD = ({
@@ -26,6 +28,8 @@ export const GameHUD = ({
     onUseSkill,
     isPaused,
     onTogglePause,
+    mode = 'infinite',
+    stageInfo = 'Stage 1-1',
 }: GameHUDProps) => {
     const formatTime = (seconds: number): string => {
         const mins = Math.floor(seconds / 60);
@@ -75,8 +79,16 @@ export const GameHUD = ({
                     </motion.div>
                 </div>
 
-                {/* 중앙: 점수 & 콤보 */}
+                {/* 중앙: 점수 & 콤보 & 스테이지 정보 */}
                 <div className="text-center">
+                    {mode === 'campaign' && (
+                        <div className="mb-2">
+                            <span className="text-yellow-400 font-bold text-xl bg-gray-900/50 px-4 py-1 rounded-full border border-yellow-500/30">
+                                {stageInfo}
+                            </span>
+                        </div>
+                    )}
+
                     <motion.div
                         className="text-3xl font-bold text-white"
                         key={score}
@@ -111,96 +123,100 @@ export const GameHUD = ({
                 >
                     <span className="text-xl">{isPaused ? '▶️' : '⏸️'}</span>
                 </button>
-            </div>
+            </div >
 
             {/* 활성 효과 표시 */}
             <AnimatePresence>
-                {activeEffects.length > 0 && (
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -20 }}
-                        className="absolute top-20 left-4 space-y-2"
-                    >
-                        {activeEffects.map((effect, index) => (
-                            <div
-                                key={`${effect.type}-${index}`}
-                                className="flex items-center gap-2 bg-purple-900/80 px-3 py-1 rounded-full text-sm"
-                            >
-                                <span className="animate-pulse">
-                                    {effect.type === 'slow' && '🐌'}
-                                    {effect.type === 'shield' && '🛡️'}
-                                    {effect.type === 'doublePoints' && '✨'}
-                                    {effect.type === 'timeStop' && '⏱️'}
-                                </span>
-                                <span className="text-white">
-                                    {Math.ceil(effect.remainingDuration)}s
-                                </span>
-                            </div>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                {
+                    activeEffects.length > 0 && (
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="absolute top-20 left-4 space-y-2"
+                        >
+                            {activeEffects.map((effect, index) => (
+                                <div
+                                    key={`${effect.type}-${index}`}
+                                    className="flex items-center gap-2 bg-purple-900/80 px-3 py-1 rounded-full text-sm"
+                                >
+                                    <span className="animate-pulse">
+                                        {effect.type === 'slow' && '🐌'}
+                                        {effect.type === 'shield' && '🛡️'}
+                                        {effect.type === 'doublePoints' && '✨'}
+                                        {effect.type === 'timeStop' && '⏱️'}
+                                    </span>
+                                    <span className="text-white">
+                                        {Math.ceil(effect.remainingDuration)}s
+                                    </span>
+                                </div>
+                            ))}
+                        </motion.div>
+                    )
+                }
+            </AnimatePresence >
 
             {/* 스킬 바 - 오른쪽 아래 */}
-            {skills.length > 0 && (
-                <div className="absolute bottom-4 right-4 pointer-events-auto">
-                    <div className="flex gap-2">
-                        {skills.map((skill, index) => {
-                            const isOnCooldown = skill.remainingCooldown > 0;
-                            const cooldownPercent = isOnCooldown
-                                ? (skill.remainingCooldown / skill.cooldown) * 100
-                                : 0;
+            {
+                skills.length > 0 && (
+                    <div className="absolute bottom-4 right-4 pointer-events-auto">
+                        <div className="flex gap-2">
+                            {skills.map((skill, index) => {
+                                const isOnCooldown = skill.remainingCooldown > 0;
+                                const cooldownPercent = isOnCooldown
+                                    ? (skill.remainingCooldown / skill.cooldown) * 100
+                                    : 0;
 
-                            return (
-                                <motion.button
-                                    key={skill.id}
-                                    onClick={() => onUseSkill(skill.id)}
-                                    disabled={isOnCooldown}
-                                    className={`
+                                return (
+                                    <motion.button
+                                        key={skill.id}
+                                        onClick={() => onUseSkill(skill.id)}
+                                        disabled={isOnCooldown}
+                                        className={`
                                         relative w-14 h-14 rounded-xl
                                         ${isOnCooldown
-                                            ? 'bg-gray-800 cursor-not-allowed'
-                                            : 'bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500'
-                                        }
+                                                ? 'bg-gray-800 cursor-not-allowed'
+                                                : 'bg-gradient-to-br from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500'
+                                            }
                                         shadow-lg transition-all
                                         flex flex-col items-center justify-center
                                         overflow-hidden
                                     `}
-                                    whileHover={!isOnCooldown ? { scale: 1.1 } : {}}
-                                    whileTap={!isOnCooldown ? { scale: 0.95 } : {}}
-                                >
-                                    {/* 쿨다운 오버레이 */}
-                                    {isOnCooldown && (
-                                        <div
-                                            className="absolute inset-0 bg-black/60"
-                                            style={{
-                                                clipPath: `inset(${100 - cooldownPercent}% 0 0 0)`,
-                                            }}
-                                        />
-                                    )}
+                                        whileHover={!isOnCooldown ? { scale: 1.1 } : {}}
+                                        whileTap={!isOnCooldown ? { scale: 0.95 } : {}}
+                                    >
+                                        {/* 쿨다운 오버레이 */}
+                                        {isOnCooldown && (
+                                            <div
+                                                className="absolute inset-0 bg-black/60"
+                                                style={{
+                                                    clipPath: `inset(${100 - cooldownPercent}% 0 0 0)`,
+                                                }}
+                                            />
+                                        )}
 
-                                    <span className="text-2xl z-10">{skill.emoji}</span>
-                                    <span className="text-[10px] text-white/80 z-10">
-                                        {index + 1}
-                                    </span>
-
-                                    {isOnCooldown && (
-                                        <span className="absolute text-xs font-bold text-white z-10">
-                                            {Math.ceil(skill.remainingCooldown)}
+                                        <span className="text-2xl z-10">{skill.emoji}</span>
+                                        <span className="text-[10px] text-white/80 z-10">
+                                            {index + 1}
                                         </span>
-                                    )}
-                                </motion.button>
-                            );
-                        })}
-                    </div>
 
-                    {/* 스킬 키 힌트 */}
-                    <div className="text-center text-gray-500 text-xs mt-2">
-                        숫자 키로 스킬 사용 (1-{skills.length})
+                                        {isOnCooldown && (
+                                            <span className="absolute text-xs font-bold text-white z-10">
+                                                {Math.ceil(skill.remainingCooldown)}
+                                            </span>
+                                        )}
+                                    </motion.button>
+                                );
+                            })}
+                        </div>
+
+                        {/* 스킬 키 힌트 */}
+                        <div className="text-center text-gray-500 text-xs mt-2">
+                            숫자 키로 스킬 사용 (1-{skills.length})
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )
+            }
+        </div >
     );
 };

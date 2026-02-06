@@ -1,19 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { EvolutionStage } from '../types/pet';
-import { EVOLUTION_STAGES, getRandomEvolutionHint } from '../data/petEvolutions';
-
-// Pet image paths
-const PET_IMAGES: Record<EvolutionStage, string> = {
-    egg: '/pets/egg.png',
-    baby: '/pets/baby.png',
-    child: '/pets/child.png',
-    teen: '/pets/teen.png',
-    adult: '/pets/adult.png',
-    master: '/pets/master.png',
-};
+import type { EvolutionStage, PetType } from '../types/pet';
+import { getEvolutionData, getRandomEvolutionHint } from '../data/petEvolutions';
 
 interface PetDisplayProps {
+    type: PetType;
     stage: EvolutionStage;
     isEating?: boolean;
     isLevelingUp?: boolean;
@@ -22,14 +13,15 @@ interface PetDisplayProps {
 }
 
 export const PetDisplay: React.FC<PetDisplayProps> = ({
+    type,
     stage,
     isEating = false,
     isLevelingUp = false,
     expPercent = 0,
     canEvolve = false,
 }) => {
-    const stageData = EVOLUTION_STAGES[stage];
-    const imagePath = PET_IMAGES[stage];
+    const stageData = getEvolutionData(type, stage);
+    const imagePath = `/pets/${type}/${stage}.png`;
     const isNearEvolution = expPercent >= 80 && !canEvolve;
 
     const [hint, setHint] = useState('');

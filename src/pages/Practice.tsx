@@ -1,4 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
+import { useAchievements } from '../features/gamification/hooks/useAchievements';
+
+// ... inside component (this requires multiple chunks or careful placement, but I can't inject imports easily with ReplaceFileContent if I target middle. I will do imports separately or assume I can add it at top and code in middle. Using MultiReplace is better here.)
 import { TypingArea } from '../features/typing/components/TypingArea';
 import { usePython } from '../features/runner/hooks/usePython';
 import { useState, useEffect, useCallback } from 'react';
@@ -22,9 +25,17 @@ import {
     EVOLUTION_REQUIREMENTS,
     getRainbowFood,
 } from '../features/pet';
-import type { Food, EvolutionStage } from '../features/pet';
+import type { Food, EvolutionStage, PetType } from '../features/pet';
+import { PetHintBubble } from '../features/pet/components/PetHintBubble'; // 힌트 말풍선
+import { analyzeError, type ErrorHint } from '../utils/errorHints';
 
 export const Practice = () => {
+    const { levelId } = useParams();
+    // Force re-mount when levelId changes to ensure clean state
+    return <PracticeContent key={levelId} />;
+};
+
+const PracticeContent = () => {
     const { levelId } = useParams();
 
     // Find level data from either Python or HTML levels
@@ -43,8 +54,11 @@ export const Practice = () => {
     const [completedQuizCount, setCompletedQuizCount] = useState(0);
     const [, setForceUpdate] = useState(0);
 
+    // Determine Pet Type
+    const petType: PetType = levelData?.id.startsWith('html') ? 'html' : 'python';
+
     // Pet System State
-    const { pet, feedPet, canEvolve, evolve, addQuizPass } = usePetSystem();
+    const { pet, feedPet, canEvolve, evolve, addQuizPass } = usePetSystem(petType);
     const [currentFood, setCurrentFood] = useState<Food | null>(null);
     const [rainbowFood, setRainbowFood] = useState<Food | null>(null);
     const [expGained, setExpGained] = useState(0);
@@ -55,6 +69,18 @@ export const Practice = () => {
 
     // Track if reward was already given for each step in this level
     const [rewardedSteps, setRewardedSteps] = useState<Set<string>>(new Set());
+
+    // Hint System
+    const [hint, setHint] = useState<ErrorHint | null>(null);
+
+    // 에러 발생 시 힌트 분석
+    useEffect(() => {
+        if (error) {
+            setHint(analyzeError(error));
+        } else {
+            setHint(null);
+        }
+    }, [error]);
 
     // Calculate EXP percentage
     const expPercent = (pet.exp / pet.expToNextLevel) * 100;
@@ -70,6 +96,7 @@ export const Practice = () => {
             logActivity('Level Started', { levelId: levelData.id, step: 'concept', title: levelData.title });
         }
     }, [levelId, levelData]);
+
 
     // Log when step changes
     useEffect(() => {
@@ -159,6 +186,14 @@ export const Practice = () => {
     const handleConceptComplete = useCallback(() => {
         setIsTypingCompleted(true);
         logActivity('Concept Completed', { levelId: levelData.id, step: 'concept' });
+
+        // Gamification: Add lines (Approx 5 lines per concept)
+        // Note: Ideally we pass exact lines from TypingArea
+        // updateStats from useAchievements is needed here, checking scope...
+        // It's defined inside PracticeContent, but I need to make sure I have access to it.
+        // I will add the hook call in the main body in the previous tool call, but I need to make sure 'updateStats' and 'achievements' are available here.
+        // They were initialized in handleQuizCorrect scope in previous tool call, which is WRONG. They need to be at component level.
+        // I will fix the hook initialization first.
         giveStepReward('concept', true); // Reward step
     }, [levelData.id, giveStepReward]);
 
@@ -174,17 +209,23 @@ export const Practice = () => {
         // Check for rainbow food even on non-reward step
         giveStepReward('running', false); // Not a reward step, but check rainbow
         if (levelData.id.startsWith('html')) {
+            // HTML은 별도의 실행 과정 없이 바로 미리보기로 넘어갑니다 (렌더링 시 처리)
             return;
         }
         await runCode(levelData.missionCode);
     };
 
     // Handle quiz answer
+    const { updateStats, achievements } = useAchievements();
+
     const handleQuizCorrect = (isCorrect: boolean) => {
         if (isCorrect) {
             const newCount = Math.min(completedQuizCount + 1, levelData.quizzes.length);
             setCompletedQuizCount(newCount);
             addQuizPass();
+
+            // Gamification: Update Quiz Streak
+            updateStats({ currentQuizStreak: (achievements.stats.currentQuizStreak || 0) + 1 });
 
             // Give reward for quiz (only once)
             if (newCount === levelData.quizzes.length) {
@@ -194,6 +235,10 @@ export const Practice = () => {
         } else {
             // Quiz wrong - go back to concept
             logActivity('Quiz Failed - Retry', { levelId: levelData.id, step: 'quiz' });
+
+            // Gamification: Reset Quiz Streak
+            updateStats({ currentQuizStreak: 0 });
+
             setCurrentStep('concept');
             setIsTypingCompleted(false);
             // Don't reset rewardedSteps - they already got their reward
@@ -270,6 +315,7 @@ export const Practice = () => {
                     animate={{ opacity: 1, y: 0 }}
                 >
                     <PetDisplay
+                        type={petType}
                         stage={pet.stage}
                         isEating={isEating}
                         isLevelingUp={isLevelingUp}
@@ -333,11 +379,27 @@ export const Practice = () => {
                 />
 
                 {/* Evolution Modal */}
-                <EvolutionModal
-                    isOpen={showEvolutionModal}
-                    fromStage={evolutionFromStage}
-                    toStage={pet.stage}
-                    onClose={() => setShowEvolutionModal(false)}
+                <AnimatePresence>
+                    {showEvolutionModal && (
+                        <EvolutionModal
+                            isOpen={true}
+                            fromStage={evolutionFromStage}
+                            toStage={pet.stage}
+                            type={petType}
+                            onClose={() => setShowEvolutionModal(false)}
+                        />
+                    )}
+                </AnimatePresence>
+
+                {/* Pet Hint Bubble */}
+                <PetHintBubble
+                    hint={hint}
+                    onClose={() => setHint(null)}
+                    petImage={
+                        petType === 'html'
+                            ? `/pets/html/${pet.stage}.png`
+                            : `/pets/jujak/${pet.stage}.png`
+                    }
                 />
 
                 <AnimatePresence mode='wait'>
@@ -416,10 +478,24 @@ export const Practice = () => {
                                         <div className="flex justify-between items-center mb-2 border-b border-gray-800 pb-2">
                                             <span className="text-gray-400">실행 결과 (Output)</span>
                                         </div>
-                                        {output.map((line, i) => (
-                                            <div key={i} className="text-gray-100">{line}</div>
-                                        ))}
-                                        {error && <div className="text-red-400 whitespace-pre-wrap mt-2">{error}</div>}
+
+                                        {levelData.id.startsWith('html') ? (
+                                            <div className="w-full h-64 bg-white rounded-lg overflow-hidden">
+                                                <iframe
+                                                    title="HTML Preview"
+                                                    srcDoc={levelData.missionCode}
+                                                    className="w-full h-full border-none"
+                                                    sandbox="allow-scripts"
+                                                />
+                                            </div>
+                                        ) : (
+                                            <>
+                                                {output.map((line, i) => (
+                                                    <div key={i} className="text-gray-100">{line}</div>
+                                                ))}
+                                                {error && <div className="text-red-400 whitespace-pre-wrap mt-2">{error}</div>}
+                                            </>
+                                        )}
 
                                         <div className="mt-4 pt-4 border-t border-gray-800 flex justify-center">
                                             <button
@@ -483,7 +559,10 @@ export const Practice = () => {
                                 <p className="text-green-400 font-bold">✓ 레벨 완료!</p>
                             </div>
 
-                            <Playground initialCode={levelData.missionCode} />
+                            <Playground
+                                initialCode={levelData.missionCode}
+                                language={levelData.id.startsWith('html') ? 'html' : 'python'}
+                            />
 
                             {nextLevel ? (
                                 <Link

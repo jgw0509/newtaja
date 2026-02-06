@@ -25,7 +25,13 @@ export interface GameState {
     typedInput: string;
 }
 
-export type SkillType = 'slow' | 'shield' | 'bomb' | 'doublePoints' | 'timeStop';
+export type SkillType =
+    // Common / Existing
+    | 'slow' | 'shield' | 'bomb' | 'doublePoints' | 'timeStop'
+    // Attack (Jujak)
+    | 'fireball' | 'explosion' | 'meteor' | 'phoenixBreath' | 'inferno'
+    // Defense (Baekho - New mappings)
+    | 'roar' | 'ironWill' | 'absoluteZero';
 
 export interface Skill {
     id: SkillType;
