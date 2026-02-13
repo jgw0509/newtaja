@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Badge, BadgeId, UserAchievements } from '../types';
 import { BADGES } from '../data/badges';
+import { api } from '../../../services/api';
 
 const DB_KEY = 'tajahs_achievements';
 
@@ -13,6 +14,7 @@ const INITIAL_STATE: UserAchievements = {
         loginStreak: 1,
         lastLoginDate: new Date().toISOString(),
         bestWpm: 0,
+        totalFeedings: 0,
     }
 };
 
@@ -20,17 +22,61 @@ export const useAchievements = () => {
     const [achievements, setAchievements] = useState<UserAchievements>(INITIAL_STATE);
     const [newlyUnlocked, setNewlyUnlocked] = useState<Badge | null>(null);
 
-    // Load from LocalStorage on mount
+    // Load stats and badges on mount
     useEffect(() => {
-        const saved = localStorage.getItem(DB_KEY);
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                setAchievements(prev => ({ ...prev, ...parsed }));
-            } catch (e) {
-                console.error("Failed to parse achievements", e);
+        const loadAchievements = async () => {
+            const user = localStorage.getItem('tajahs_user');
+            if (!user) {
+                // Guest mode: load from localStorage
+                const saved = localStorage.getItem(DB_KEY);
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        setAchievements(prev => ({ ...prev, ...parsed }));
+                    } catch (e) {
+                        console.error("Failed to parse achievements", e);
+                    }
+                }
+                return;
             }
-        }
+
+            // Authenticated mode: prioritize API
+            try {
+                const response = await api.getAchievements();
+                const serverBadges = response.data; // Array of {badge_id, unlocked_at}
+
+                if (serverBadges) {
+                    const badgeIds = serverBadges.map((b: any) => b.badge_id);
+                    setAchievements(prev => ({
+                        ...prev,
+                        unlockedBadges: badgeIds
+                    }));
+                }
+
+                // Load Stats from API
+                const statsResponse = await api.getStats();
+                if (statsResponse.data) {
+                    setAchievements(prev => ({
+                        ...prev,
+                        stats: {
+                            ...prev.stats,
+                            ...statsResponse.data,
+                            // Ensure numeric fields are numbers
+                            totalLinesTyped: Number(statsResponse.data.totalLinesTyped || 0),
+                            maxQuizStreak: Number(statsResponse.data.maxQuizStreak || 0),
+                            bestWpm: Number(statsResponse.data.bestWpm || 0),
+                            totalFeedings: Number(statsResponse.data.totalFeedings || 0),
+                        }
+                    }));
+                }
+            } catch (error) {
+                console.error('Failed to load achievements from API:', error);
+                // On error, start with clean state for authenticated user
+                setAchievements(INITIAL_STATE);
+            }
+        };
+
+        loadAchievements();
     }, []);
 
     // Save to LocalStorage on change
@@ -56,7 +102,14 @@ export const useAchievements = () => {
                 if (value >= badge.threshold) {
                     newUnlocks.push(badge.id);
                     setNewlyUnlocked(badge);
-                    // Show alert or toast logic can be handled by effect monitoring 'newlyUnlocked'
+
+                    // Sync to API if authenticated
+                    const user = localStorage.getItem('tajahs_user');
+                    if (user) {
+                        api.unlockAchievement(badge.id).catch(err =>
+                            console.error(`Failed to unlock achievement ${badge.id}:`, err)
+                        );
+                    }
                 }
             });
 
@@ -81,6 +134,14 @@ export const useAchievements = () => {
                 if (updates.currentQuizStreak > nextStats.maxQuizStreak) {
                     nextStats.maxQuizStreak = updates.currentQuizStreak;
                 }
+            }
+
+            // Sync to API if authenticated
+            const user = localStorage.getItem('tajahs_user');
+            if (user) {
+                api.updateStats(nextStats).catch(err =>
+                    console.error('Failed to sync stats to server:', err)
+                );
             }
 
             return { ...prev, stats: nextStats };
@@ -108,6 +169,8 @@ export const useAchievements = () => {
         // Speed Demon
         if (stats.bestWpm >= 300) checkBadges('wpm', stats.bestWpm);
 
+        // First Greeting
+        if (stats.totalFeedings >= 1) checkBadges('total_feedings', stats.totalFeedings);
     }, [achievements.stats, checkBadges]);
 
     const clearNewBadge = () => setNewlyUnlocked(null);

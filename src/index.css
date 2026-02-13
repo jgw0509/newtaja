@@ -1,7 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-bg-main: var(--bg-main);
+  --color-bg-card: var(--bg-card);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-main: var(--border-main);
+}
+
+:root {
+  --brand-primary: #06b6d4;
+  --brand-secondary: #3b82f6;
+}
+
+.light {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --border-main: rgba(0, 0, 0, 0.05);
+}
+
+.dark {
+  --bg-main: #020617;
+  --bg-card: #0f172a;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-main: rgba(255, 255, 255, 0.05);
+}
+
 @layer base {
   body {
-    @apply bg-gray-900 text-gray-100;
+    @apply bg-bg-main text-text-primary transition-colors duration-300 font-sans antialiased;
   }
+}
+
+/* Glassmorphism Utilities */
+.glass {
+  @apply bg-bg-card/70 backdrop-blur-xl border border-border-main shadow-xl;
+}
+
+.glass-dark {
+  @apply bg-slate-900/60 backdrop-blur-xl border border-white/5 shadow-2xl;
 }

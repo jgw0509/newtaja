@@ -5,12 +5,12 @@ import { AnimatePresence } from 'framer-motion';
 import { Enemy } from './Enemy';
 import { GameHUD } from './GameHUD';
 import { GameOver } from './GameOver';
-import { StageClear } from './StageClear';
 import { GameEffects } from './GameEffects';
 import { useGameEngine } from '../hooks/useGameEngine';
 import type { EvolutionStage, PetType } from '../../pet/types/pet';
 import type { SkillType } from '../types/game';
 import { EVOLUTION_STAGES, EVOLUTION_STAGES_HTML } from '../../pet/data/petEvolutions';
+
 
 // 펫 이미지 경로 매핑 (Python)
 const PET_IMAGES_PYTHON: Record<EvolutionStage, string> = {
@@ -36,22 +36,20 @@ interface GameCanvasProps {
     petStage: EvolutionStage;
     petLevel: number;
     petType?: PetType; // 펫 타입 추가
-    mode?: 'infinite' | 'campaign'; // 게임 모드 추가
-    stageInfo?: string; // 스테이지 정보 추가
     onExit?: () => void; // 나가기 버튼용
 }
 
-export const GameCanvas = ({ petStage, petLevel, petType = 'python', mode = 'infinite', stageInfo = 'Stage 1', onExit }: GameCanvasProps) => {
+export const GameCanvas = ({ petStage, petLevel, petType = 'python', onExit }: GameCanvasProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const [isStarted, setIsStarted] = useState(false);
+
 
     const {
         state,
         skills,
         activeEffects,
         isGameOver,
-        isStageClear,
         startGame,
         togglePause,
         handleTyping,
@@ -64,8 +62,6 @@ export const GameCanvas = ({ petStage, petLevel, petType = 'python', mode = 'inf
     } = useGameEngine({
         petStage,
         petType,
-        mode,
-        targetKills: 20, // 임시 목표
         onGameOver: () => {
             // 게임 오버 시 추가 처리 가능
         },
@@ -322,8 +318,6 @@ export const GameCanvas = ({ petStage, petLevel, petType = 'python', mode = 'inf
                 onUseSkill={(skillId: SkillType) => useSkill(skillId)}
                 isPaused={state.isPaused}
                 onTogglePause={togglePause}
-                mode={mode}
-                stageInfo={stageInfo}
             />
 
             {/* 일시정지 오버레이 */}
@@ -360,19 +354,6 @@ export const GameCanvas = ({ petStage, petLevel, petType = 'python', mode = 'inf
                 )
             }
 
-            {/* 스테이지 클리어 */}
-            {
-                isStageClear && (
-                    <StageClear
-                        stats={getStats()}
-                        onNext={() => {
-                            // 다음 스테이지 로직 (임시로 재시작)
-                            handleRestart();
-                        }}
-                        onExit={onExit || (() => { })}
-                    />
-                )
-            }
         </div >
     );
 };

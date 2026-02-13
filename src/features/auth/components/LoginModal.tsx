@@ -13,6 +13,7 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
@@ -28,6 +29,11 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
         if (mode === 'login') {
             result = await login(username, password);
         } else {
+            if (password !== confirmPassword) {
+                setError('비밀번호가 일치하지 않습니다.');
+                setIsLoading(false);
+                return;
+            }
             result = await register(username, email, password);
         }
 
@@ -113,6 +119,21 @@ export const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
                                 </button>
                             </div>
                         </div>
+                        {mode === 'register' && (
+                            <div>
+                                <label className="block text-sm text-gray-400 mb-2">비밀번호 확인</label>
+                                <div className="relative">
+                                    <input
+                                        type={showPassword ? 'text' : 'password'}
+                                        value={confirmPassword}
+                                        onChange={(e) => setConfirmPassword(e.target.value)}
+                                        className="w-full px-4 py-2 pr-10 bg-gray-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-cyan-500"
+                                        required
+                                        minLength={4}
+                                    />
+                                </div>
+                            </div>
+                        )}
 
                         {error && (
                             <div className="text-red-400 text-sm bg-red-900/20 p-3 rounded-lg">

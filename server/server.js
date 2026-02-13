@@ -91,6 +91,19 @@ const initDb = async () => {
             )
         `);
 
+        // Create User Stats Table
+        await db.execute(`
+            CREATE TABLE IF NOT EXISTS user_stats (
+                user_id INT PRIMARY KEY,
+                total_lines_typed INT DEFAULT 0,
+                max_quiz_streak INT DEFAULT 0,
+                best_wpm INT DEFAULT 0,
+                total_feedings INT DEFAULT 0,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+
         console.log("✅ Database schema initialized.");
     } catch (err) {
         console.error("❌ Error initializing database:", err);
@@ -132,8 +145,8 @@ app.post('/api/auth/register', async (req, res) => {
 
         res.json({ userId, username, token });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: 'Server error' });
+        console.error('Registration error:', err);
+        res.status(500).json({ error: `Server error: ${err.message}` });
     }
 });
 
@@ -376,6 +389,55 @@ app.post('/api/progress/streak', authenticateToken, async (req, res) => {
         );
 
         res.json({ currentStreak: newStreak });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Get User Stats
+app.get('/api/progress/stats', authenticateToken, async (req, res) => {
+    try {
+        const [rows] = await db.execute('SELECT * FROM user_stats WHERE user_id = ?', [req.user.userId]);
+
+        if (rows.length === 0) {
+            return res.json({
+                totalLinesTyped: 0,
+                maxQuizStreak: 0,
+                bestWpm: 0,
+                totalFeedings: 0
+            });
+        }
+
+        const stats = rows[0];
+        res.json({
+            totalLinesTyped: stats.total_lines_typed,
+            maxQuizStreak: stats.max_quiz_streak,
+            bestWpm: stats.best_wpm,
+            totalFeedings: stats.total_feedings
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+// Update User Stats
+app.put('/api/progress/stats', authenticateToken, async (req, res) => {
+    const { totalLinesTyped, maxQuizStreak, bestWpm, totalFeedings } = req.body;
+
+    try {
+        await db.execute(`
+            INSERT INTO user_stats (user_id, total_lines_typed, max_quiz_streak, best_wpm, total_feedings)
+            VALUES (?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                total_lines_typed = GREATEST(total_lines_typed, VALUES(total_lines_typed)),
+                max_quiz_streak = GREATEST(max_quiz_streak, VALUES(max_quiz_streak)),
+                best_wpm = GREATEST(best_wpm, VALUES(best_wpm)),
+                total_feedings = GREATEST(total_feedings, VALUES(total_feedings))
+        `, [req.user.userId, totalLinesTyped || 0, maxQuizStreak || 0, bestWpm || 0, totalFeedings || 0]);
+
+        res.json({ success: true });
     } catch (err) {
         console.error(err);
         res.status(500).json({ error: 'Server error' });

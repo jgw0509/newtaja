@@ -9,6 +9,7 @@ import {
     PET_STORAGE_KEY,
 } from '../data/petEvolutions';
 import { api } from '../../../services/api';
+import { useAchievements } from '../../gamification/hooks/useAchievements';
 
 // Check if user is authenticated
 const isAuthenticated = () => {
@@ -22,16 +23,7 @@ type AllPetsState = Record<PetType, PetState>;
 // localStorage 또는 API에서 펫 상태 로드
 async function loadPetsFromStorageAsync(): Promise<AllPetsState> {
     const initialPython = createInitialPetState('코딩펫');
-    initialPython.level = 30;
-    initialPython.stage = 'master';
-    initialPython.exp = 0;
-    initialPython.expToNextLevel = calculateExpForLevel(30);
-
     const initialHtml = createInitialPetState('백호', 0);
-    initialHtml.level = 30;
-    initialHtml.stage = 'master';
-    initialHtml.exp = 0;
-    initialHtml.expToNextLevel = calculateExpForLevel(30);
 
     // If authenticated, try to load from API
     if (isAuthenticated()) {
@@ -39,37 +31,30 @@ async function loadPetsFromStorageAsync(): Promise<AllPetsState> {
             const response = await api.getPets();
             const pets = response.data;
 
-            if (pets && (pets.python || pets.html)) {
-                return {
-                    python: pets.python || initialPython,
-                    html: pets.html || initialHtml
-                };
-            }
+            // If API has data, use it. If not, return initial states (clean slate for new user)
+            // NEVER fallback to localStorage if authenticated to prevent data leakage from previous user/guest
+            return {
+                python: pets?.python || initialPython,
+                html: pets?.html || initialHtml
+            };
         } catch (error) {
-            console.log('Failed to load from API, falling back to localStorage');
+            console.error('Failed to load from API:', error);
+            // On API error while authenticated, return clean state rather than stale local data
+            return { python: initialPython, html: initialHtml };
         }
     }
 
-    // Fallback to localStorage
+    // Fallback to localStorage (Only if NOT authenticated)
     try {
         const saved = localStorage.getItem(PET_STORAGE_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
 
             if ('python' in parsed && 'html' in parsed) {
-                parsed.python.level = 30;
-                parsed.python.stage = 'master';
-                parsed.python.exp = 0;
-                parsed.html.level = 30;
-                parsed.html.stage = 'master';
-                parsed.html.exp = 0;
                 return parsed as AllPetsState;
             }
 
             const oldPython = parsed as PetState;
-            oldPython.level = 30;
-            oldPython.stage = 'master';
-            oldPython.exp = 0;
             return { python: oldPython, html: initialHtml };
         }
     } catch (error) {
@@ -82,28 +67,13 @@ async function loadPetsFromStorageAsync(): Promise<AllPetsState> {
 // Synchronous fallback for initial state
 function loadPetsFromStorage(): AllPetsState {
     const initialPython = createInitialPetState('코딩펫');
-    initialPython.level = 30;
-    initialPython.stage = 'master';
-    initialPython.exp = 0;
-    initialPython.expToNextLevel = calculateExpForLevel(30);
-
     const initialHtml = createInitialPetState('백호', 0);
-    initialHtml.level = 30;
-    initialHtml.stage = 'master';
-    initialHtml.exp = 0;
-    initialHtml.expToNextLevel = calculateExpForLevel(30);
 
     try {
         const saved = localStorage.getItem(PET_STORAGE_KEY);
         if (saved) {
             const parsed = JSON.parse(saved);
             if ('python' in parsed && 'html' in parsed) {
-                parsed.python.level = 30;
-                parsed.python.stage = 'master';
-                parsed.python.exp = 0;
-                parsed.html.level = 30;
-                parsed.html.stage = 'master';
-                parsed.html.exp = 0;
                 return parsed as AllPetsState;
             }
         }
@@ -149,9 +119,19 @@ async function savePetsToStorage(pets: AllPetsState): Promise<void> {
 export function usePetSystem(type: PetType = 'python'): PetSystemActions {
     const [allPets, setAllPets] = useState<AllPetsState>(loadPetsFromStorage);
     const [isLoading, setIsLoading] = useState(true);
+    const { achievements, updateStats } = useAchievements();
 
     // Load from API on mount if authenticated
     useEffect(() => {
+        if (!isAuthenticated()) {
+            setAllPets({
+                python: createInitialPetState('코딩펫'),
+                html: createInitialPetState('백호', 0)
+            });
+            setIsLoading(false);
+            return;
+        }
+
         loadPetsFromStorageAsync().then(pets => {
             setAllPets(pets);
             setIsLoading(false);
@@ -204,6 +184,9 @@ export function usePetSystem(type: PetType = 'python'): PetSystemActions {
                 }
             };
         });
+
+        // Update achievements
+        updateStats({ totalFeedings: achievements.stats.totalFeedings + 1 });
 
         return { food, leveledUp, expGained };
     }, [type]);

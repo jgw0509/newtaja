@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { api } from '../../../services/api';
 
 const STREAK_KEY = 'tajahs_streak';
 
@@ -28,65 +29,78 @@ export const useStreak = () => {
     const [justReachedReward, setJustReachedReward] = useState(false);
 
     useEffect(() => {
-        const saved = localStorage.getItem(STREAK_KEY);
-        const today = getTodayString();
+        const checkAuth = () => {
+            const user = localStorage.getItem('tajahs_user');
+            return !!user;
+        };
 
-        let newState = INITIAL_STREAK;
+        const loadStreak = async () => {
+            const today = getTodayString();
+            let newState = { ...INITIAL_STREAK };
+            const authenticated = checkAuth();
 
-        if (saved) {
-            try {
-                const parsed = JSON.parse(saved);
-                newState = parsed;
-            } catch (e) {
-                console.error("Streak parse error", e);
-            }
-        }
-
-        // Logic
-        if (newState.lastLoginDate === today) {
-            // Already logged in today, do nothing
-            setStreak(newState);
-        } else {
-            // New day
-            const lastDate = new Date(newState.lastLoginDate);
-            const yesterday = new Date();
-            yesterday.setDate(yesterday.getDate() - 1);
-            const yesterdayString = yesterday.toISOString().split('T')[0]; // Simple check
-
-            // Need to carefully compare dates. 
-            // Simplified: If lastLoginDate is exactly yesterday's string representation?
-
-            // Re-calculate yesterday string carefully matching getTodayString format
-            const y = new Date();
-            y.setDate(y.getDate() - 1);
-            const yYear = y.getFullYear();
-            const yMonth = String(y.getMonth() + 1).padStart(2, '0');
-            const yDay = String(y.getDate()).padStart(2, '0');
-            const properYesterday = `${yYear}-${yMonth}-${yDay}`;
-
-            if (newState.lastLoginDate === properYesterday) {
-                // Continued streak
-                newState.currentStreak += 1;
+            if (authenticated) {
+                try {
+                    const response = await api.getStreak();
+                    const serverStreak = response.data;
+                    if (serverStreak) {
+                        newState = {
+                            currentStreak: serverStreak.currentStreak,
+                            lastLoginDate: serverStreak.lastVisit ? new Date(serverStreak.lastVisit).toISOString().split('T')[0] : '',
+                            maxStreak: serverStreak.currentStreak // API might not return maxStreak yet
+                        };
+                    }
+                } catch (e) {
+                    console.error("Failed to load streak from API", e);
+                }
             } else {
-                // Broken streak (unless it's the very first login)
-                if (newState.lastLoginDate === '') {
-                    newState.currentStreak = 1;
-                } else {
-                    newState.currentStreak = 1; // Reset
+                const saved = localStorage.getItem(STREAK_KEY);
+                if (saved) {
+                    try {
+                        newState = JSON.parse(saved);
+                    } catch (e) {
+                        console.error("Streak parse error", e);
+                    }
                 }
             }
 
-            newState.lastLoginDate = today;
-            newState.maxStreak = Math.max(newState.maxStreak, newState.currentStreak);
+            // Logic
+            if (newState.lastLoginDate === today) {
+                setStreak(newState);
+            } else {
+                const y = new Date();
+                y.setDate(y.getDate() - 1);
+                const properYesterday = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
 
-            // Check for 7-day reward
-            if (newState.currentStreak > 0 && newState.currentStreak % 7 === 0) {
-                setJustReachedReward(true);
+                if (newState.lastLoginDate === properYesterday) {
+                    newState.currentStreak += 1;
+                } else {
+                    newState.currentStreak = 1;
+                }
+
+                newState.lastLoginDate = today;
+                newState.maxStreak = Math.max(newState.maxStreak, newState.currentStreak);
+
+                if (newState.currentStreak > 0 && newState.currentStreak % 7 === 0) {
+                    setJustReachedReward(true);
+                }
+
+                setStreak(newState);
+
+                // Save
+                if (authenticated) {
+                    try {
+                        await api.updateStreak();
+                    } catch (e) {
+                        console.error("Failed to update streak to API", e);
+                    }
+                } else {
+                    localStorage.setItem(STREAK_KEY, JSON.stringify(newState));
+                }
             }
+        };
 
-            setStreak(newState);
-            localStorage.setItem(STREAK_KEY, JSON.stringify(newState));
-        }
+        loadStreak();
     }, []);
 
     return { streak, justReachedReward, setJustReachedReward };

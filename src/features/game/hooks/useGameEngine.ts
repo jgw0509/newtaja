@@ -34,13 +34,12 @@ interface UseGameEngineProps {
     onStageClear?: (stats: GameStats) => void;
 }
 
-export function useGameEngine({ petStage, petType = 'python', mode = 'infinite', targetKills = 20, onGameOver, onStageClear }: UseGameEngineProps) {
+export function useGameEngine({ petStage, petType = 'python', onGameOver }: UseGameEngineProps) {
     const [state, setState] = useState<GameState>(createInitialState);
     const [skills, setSkills] = useState<Skill[]>([]);
     const [activeEffects, setActiveEffects] = useState<ActiveEffect[]>([]);
     const [enemiesDefeated, setEnemiesDefeated] = useState(0);
     const [skillsUsed, setSkillsUsed] = useState(0);
-    const [isStageClear, setIsStageClear] = useState(false);
 
     // 시각 효과 상태 관리
     const [activeVisualEffects, setActiveVisualEffects] = useState<{ id: string; type: SkillType }[]>([]);
@@ -78,7 +77,7 @@ export function useGameEngine({ petStage, petType = 'python', mode = 'infinite',
         const currentState = stateRef.current;
         const effects = activeEffectsRef.current;
 
-        if (!currentState.isPlaying || currentState.isPaused || isStageClear) return;
+        if (!currentState.isPlaying || currentState.isPaused) return;
 
         const difficulty = getDifficultyForTime(currentState.gameTime);
         const word = getRandomWord(difficulty);
@@ -413,29 +412,10 @@ export function useGameEngine({ petStage, petType = 'python', mode = 'infinite',
         }
     }, [state.lives, state.isPlaying, state.score, state.maxCombo, state.gameTime, enemiesDefeated, skillsUsed, onGameOver]);
 
-    // 스테이지 클리어 체크 (캠페인 모드)
-    useEffect(() => {
-        if (mode === 'campaign' && state.isPlaying && !isStageClear && enemiesDefeated >= targetKills) {
-            setIsStageClear(true);
-            setState(prev => ({ ...prev, isPlaying: false }));
-
-            if (onStageClear) {
-                onStageClear({
-                    finalScore: state.score,
-                    maxCombo: state.maxCombo,
-                    enemiesDefeated,
-                    survivalTime: state.gameTime,
-                    skillsUsed,
-                });
-            }
-        }
-    }, [mode, enemiesDefeated, targetKills, state.isPlaying, isStageClear, onStageClear, state.score, state.maxCombo, state.gameTime, skillsUsed]);
-
     // 게임 시작
     const startGame = useCallback(() => {
         enemyIdCounter = 0;
         setEnemiesDefeated(0);
-        setIsStageClear(false);
         setSkillsUsed(0);
         setActiveEffects([]);
         setState({
@@ -465,7 +445,6 @@ export function useGameEngine({ petStage, petType = 'python', mode = 'infinite',
         skills,
         activeEffects,
         isGameOver: state.lives <= 0 && !state.isPlaying,
-        isStageClear,
         activeVisualEffects, // 시각 효과 내보내기
 
         // 액션

@@ -42,5 +42,13 @@ export const BADGES: Badge[] = [
         conditionType: 'wpm',
         threshold: 300,
         secret: true,
+    },
+    {
+        id: 'first_greeting',
+        title: '첫 만남',
+        description: '펫에게 처음으로 먹이를 주었습니다. 환영해요!',
+        icon: '🥚',
+        conditionType: 'total_feedings',
+        threshold: 1,
     }
 ];

@@ -73,5 +73,16 @@ export const api = {
     updateStreak: async () => {
         const api = createAuthRequest();
         return api.post('/progress/streak');
+    },
+
+    // User Stats
+    getStats: async () => {
+        const api = createAuthRequest();
+        return api.get('/progress/stats');
+    },
+
+    updateStats: async (data: any) => {
+        const api = createAuthRequest();
+        return api.put('/progress/stats', data);
     }
 };

@@ -948,6 +948,37 @@ print(s.name, s.is_pass())`,
 ];
 
 export const HTML_LEVELS: LevelData[] = [
+    {
+        id: 'html-0',
+        title: "Lv.0: HTML 시작하기",
+        description: "웹페이지의 기본 뼈대를 만드는 법을 배웁니다.",
+        concept: {
+            title: "HTML이란?",
+            content: `[Lv.0: HTML 시작하기]
+
+**핵심 개념:**
+- **HTML**: 웹페이지의 뼈대를 만드는 언어입니다.
+- **태그(<tag>)**: 꺽쇠 괄호를 사용하여 정보를 감쌉니다.
+- 대부분의 태그는 시작 태그(<tag>)와 종료 태그(</tag>)로 이루어집니다.
+
+**목표:**
+HTML의 기본 형태를 입력해보세요.`
+        },
+        missionCode: `<html>
+  <body>
+    Hello HTML
+  </body>
+</html>`,
+        quizzes: [
+            {
+                id: 'html-0-1',
+                question: "HTML에서 정보를 감싸는 기본 단위를 뭐라고 하나요?",
+                options: ["박스", "태그", "링크", "괄호"],
+                answer: "태그",
+                explanation: "< > 기호를 사용하는 태그가 HTML의 기본 단위입니다."
+            }
+        ]
+    },
     // 🟡 Lv 1 ~ 5 : 텍스트와 기본 태그
     {
         id: 'html-1',

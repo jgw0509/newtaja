@@ -3,12 +3,21 @@ import { PYTHON_LEVELS, HTML_LEVELS } from '../data/levels';
 import { LANGUAGES } from '../data/languages';
 import { Volume2, VolumeX } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
-import { useState } from 'react';
-import { isLevelCompleted, getCompletedCount } from '../utils/levelProgress';
+import { useState, useEffect } from 'react';
+import { isLevelCompleted, syncLevelsWithApi } from '../utils/levelProgress';
 
 export const LevelSelect = () => {
     const { languageId } = useParams();
     const [, setForceUpdate] = useState(false);
+    const [isSyncing, setIsSyncing] = useState(false);
+
+    useEffect(() => {
+        setIsSyncing(true);
+        syncLevelsWithApi().then(() => {
+            setIsSyncing(false);
+            setForceUpdate(prev => !prev);
+        });
+    }, []);
 
     const levels = languageId === 'html' ? HTML_LEVELS : PYTHON_LEVELS;
     const language = LANGUAGES.find(l => l.id === languageId) || LANGUAGES[0];
@@ -29,7 +38,7 @@ export const LevelSelect = () => {
                         {language.name} 레벨 선택
                     </h2>
                     <p className="text-sm text-gray-400 mt-1">
-                        진행률: {completedInLanguage} / {levels.length} 완료
+                        {isSyncing ? '기록 동기화 중...' : `진행률: ${completedInLanguage} / ${levels.length} 완료`}
                     </p>
                 </div>
                 <button
@@ -53,8 +62,8 @@ export const LevelSelect = () => {
                             key={level.id}
                             to={`/practice/${level.id}`}
                             className={`block p-6 bg-gray-900 border rounded-xl hover:shadow-lg transition-all group ${completed
-                                    ? 'border-green-500/50 hover:border-green-400 hover:shadow-green-500/20'
-                                    : 'border-gray-800 hover:border-purple-500 hover:shadow-purple-500/20'
+                                ? 'border-green-500/50 hover:border-green-400 hover:shadow-green-500/20'
+                                : 'border-gray-800 hover:border-purple-500 hover:shadow-purple-500/20'
                                 }`}
                         >
                             <div className="flex justify-between items-start mb-4">
